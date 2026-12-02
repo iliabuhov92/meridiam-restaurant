@@ -83,8 +83,26 @@ function renderRoute(scene) {
   }
   $('tour-nav').setAttribute('aria-label', config.label + ' · маршрут');
 }
-function show(next) {
+async function show(next) {
   const request = ++frameRequest;
+  let image;
+  const config = data?.views[next];
+  const status = $('route-status');
+  status.hidden = true;
+  if (config && next !== 'hall') {
+    status.textContent = 'Открываем: ' + config.label;
+    status.hidden = false;
+    image = new Image();
+    image.src = config.image;
+    try {
+      await image.decode();
+    } catch {
+      if (request === frameRequest) status.textContent = 'Кадр не загрузился. Нажмите кнопку перехода ещё раз.';
+      return;
+    }
+    if (request !== frameRequest) return;
+    status.textContent = config.label;
+  }
   $('scene').hidden = next === 'plan';
   $('plan').hidden = next !== 'plan';
   $('interior').setAttribute('aria-pressed',next !== 'plan');
@@ -97,19 +115,16 @@ function show(next) {
   if (next === 'seat') return;
   renderRoute(next);
   if (next === 'hall') return;
-  const config = data.views[next];
   const frame = $('tour-frame');
   frame.alt = config.label;
-  frame.src = config.image;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  frame.decode().then(() => {
-    if (request === frameRequest && !motion.matches) {
-      frame.animate(next === 'center'
-        ? [{opacity:.55,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}]
-        : [{opacity:.52},{opacity:1}], {duration:420,easing:'ease-out'});
-    }
-  }).catch(() => { if (request === frameRequest) $('error').hidden = false; });
+  frame.src = image.src;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    frame.animate(next === 'center'
+      ? [{opacity:.35,transform:'scale(1)'},{opacity:1,transform:'scale(1.045)'}]
+      : [{opacity:.35},{opacity:1}], {duration:500,easing:'ease-out'});
+  }
 }
+
 $('interior').onclick = () => show('hall');
 $('back').onclick = () => show('hall');
 $('layout').onclick = $('choose').onclick = () => show('plan');
@@ -240,7 +255,7 @@ $('booking').addEventListener('close', () => {
   if (!$('food').open && $('seat').hidden && origin?.isConnected) origin.focus();
 });
 
-fetch('./data.json').then(response => {
+fetch('./data.json?v=route-2').then(response => {
   if (!response.ok) throw new Error('Ошибка загрузки данных');
   return response.json();
 }).then(initialize).catch(error => { $('error').hidden=false; console.error(error); });

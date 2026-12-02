@@ -84,3 +84,4 @@ label{display:grid;gap:.25rem}
 #food.full #dishes img{height:13rem;margin-bottom:.6rem}
 @media(max-width:640px){#tour-nav{position:static;transform:none;width:auto;max-width:none;padding:.65rem 1rem}#tour-nav button{font-size:.82rem}#food #dishes img{min-height:8rem}}
 @media(prefers-reduced-motion:reduce){#hotspot .rim{transition:none}}
+#route-status{position:absolute;z-index:2;top:1rem;left:clamp(.75rem,4vw,3.5rem);margin:0;padding:.45rem .75rem;border:1px solid #d6a56e80;border-radius:.55rem;background:#22170de8;color:#fff0d9;pointer-events:none}
