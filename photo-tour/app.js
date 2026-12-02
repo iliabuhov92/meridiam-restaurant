@@ -108,7 +108,8 @@ async function show(next) {
   $('interior').setAttribute('aria-pressed',next !== 'plan');
   $('layout').setAttribute('aria-pressed',next === 'plan');
   if (next === 'plan') return;
-  $('photo').hidden = $('hero').hidden = next !== 'hall';
+  $('photo').toggleAttribute('hidden', next !== 'hall');
+  $('hero').hidden = next !== 'hall';
   $('seat').hidden = $('back').hidden = next !== 'seat';
   $('tour-frame').hidden = ['hall','seat'].includes(next);
   $('tour-nav').hidden = next === 'seat';
@@ -255,7 +256,7 @@ $('booking').addEventListener('close', () => {
   if (!$('food').open && $('seat').hidden && origin?.isConnected) origin.focus();
 });
 
-fetch('./data.json?v=route-2').then(response => {
+fetch('./data.json?v=route-3').then(response => {
   if (!response.ok) throw new Error('Ошибка загрузки данных');
   return response.json();
 }).then(initialize).catch(error => { $('error').hidden=false; console.error(error); });
