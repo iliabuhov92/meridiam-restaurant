@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МЕРИДИАМ — Ресторан</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">МЕРИДИАМ <small>РЕСТОРАН</small></a>
+  <nav aria-label="Разделы">
+    <button id="interior" aria-pressed="true">Интерьер</button>
+    <button id="layout" aria-pressed="false">План столиков</button>
+    <button id="menu">Меню</button>
+  </nav>
+</header>
+<main>
+  <section id="scene" aria-label="Интерьер ресторана">
+    <svg id="photo" viewBox="0 0 836 471" aria-label="Основной зал от входа">
+      <image href="./hall.webp" width="836" height="471"/>
+      <g id="hotspot" role="button" tabindex="0" aria-label="Выбрать стол М07">
+        <polygon id="outline"/>
+        <rect x="552" y="253" width="54" height="32" rx="16"/>
+        <text x="579" y="269">М07</text>
+      </g>
+    </svg>
+    <img id="seat" src="./seat.webp" alt="Эскиз вида с места гостя" hidden>
+    <div class="hero" id="hero">
+      <div><p>ОСНОВНОЙ ЗАЛ</p><h1>Ваш столик<br>на этот вечер</h1></div>
+      <button class="primary" id="choose">Выбрать столик <span aria-hidden="true">↗</span></button>
+    </div>
+    <button id="back" hidden>← В основной зал</button>
+  </section>
+  <section id="plan" hidden>
+    <h2>План столиков</h2>
+    <p>Выберите М07 для тестового бронирования.</p>
+    <svg id="map" viewBox="-0.5 -0.5 25 23" aria-label="Расположение двадцати столиков">
+      <path class="room" d="M0 0H18V6H24V22H0Z M0 6H7 M9 6H18 M16 6V9.05 M16 10.35V22 M16 13H24 M0 17H7 M9 17H16"/>
+      <rect class="fixture" x=".65" y="9.3" width="1.7" height="5.65" rx=".15"/>
+      <circle class="fixture" cx="1.8" cy="7.55" r=".63"/>
+      <text class="map-label" x="8" y="1.08">ТЕРРАСА</text>
+      <text class="map-label" x="8" y="6.65">ОСНОВНОЙ ЗАЛ</text>
+      <text class="map-label" x="20" y="6.8">VIP</text>
+      <text class="map-label" x="20" y="17">СЛУЖЕБНАЯ ЗОНА</text>
+      <text class="map-label" x="8" y="21.3">ВХОД</text>
+      <g id="tables"></g>
+    </svg>
+    <button id="plan-select" class="primary">Выбрать М07</button>
+  </section>
+  <p id="error" role="alert" hidden>Не удалось загрузить данные. Обновите страницу.</p>
+</main>
+<dialog id="booking" aria-labelledby="booking-title">
+  <div class="dialog-head"><h2 id="booking-title">Стол М07</h2><button data-close aria-label="Закрыть">×</button></div>
+  <p id="table-meta"></p>
+  <button id="view-seat">Вид с места</button>
+  <form id="reserve">
+    <div class="fields">
+      <label>Дата<input required type="date" name="date"></label>
+      <label>Время<select name="time" required></select></label>
+      <label>Гостей<select name="guests" required></select></label>
+    </div>
+    <p id="availability" aria-live="polite"></p>
+    <button type="button" id="preorder">Предзаказ</button>
+    <button class="primary" type="submit" id="confirm">Подтвердить тестовую бронь</button>
+  </form>
+  <p id="receipt" aria-live="polite" hidden></p>
+</dialog>
+<dialog id="food" aria-labelledby="food-title">
+  <div class="dialog-head"><h2 id="food-title">Меню</h2><button data-close aria-label="Закрыть">×</button></div>
+  <div class="tools"><button id="fullscreen" aria-pressed="false">На весь экран</button><button id="favorites" aria-pressed="false">Избранное</button></div>
+  <label>Категория <select id="category"></select></label>
+  <div id="dishes"></div>
+  <p id="order-summary" aria-live="polite"></p>
+  <button id="return-booking" class="primary" hidden>Вернуться к брони</button>
+</dialog>
+</body>
+</html>

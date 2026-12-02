@@ -30,7 +30,8 @@ jobs:
           JS
           mkdir -p dist
           node --check table/scene.mjs
-          cp -R index.html assets table dist/
+          node --check photo-tour/app.js
+          cp -R index.html assets table photo-tour dist/
           test -s dist/assets/dining-models.glb
           test -s dist/assets/table-furniture.glb
       - uses: actions/upload-pages-artifact@v3
