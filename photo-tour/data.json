@@ -1,6 +1,5 @@
 {
   "pilot": "М07",
-  "hotspot": "500,285 645,285 675,298 499,298",
   "tables": [
     {
       "id": "М01",
@@ -147,23 +146,108 @@
     {
       "id": "burrata",
       "name": "Салат с бурратой",
-      "description": "Томаты, руккола и бальзамик",
+      "description": "Буррата, спелые томаты, руккола и бальзамик",
       "category": "Салаты",
-      "price": 1690
+      "price": 1690,
+      "image": "burrata.webp"
     },
     {
       "id": "soup",
-      "name": "Крем-суп из грибов",
-      "description": "Белые грибы, трюфельное масло и гренки",
+      "name": "Крем-суп из белых грибов",
+      "description": "Белые грибы, сливки, трюфельное масло и хрустящие гренки",
       "category": "Супы",
-      "price": 890
+      "price": 890,
+      "image": "soup.webp"
     },
     {
       "id": "ribeye",
-      "name": "Стейк Рибай",
-      "description": "Говядина и соус демиглас",
+      "name": "Стейк рибай",
+      "description": "Говядина на гриле с соусом демиглас",
       "category": "Горячее",
-      "price": 4990
+      "price": 4990,
+      "image": "ribeye.webp"
     }
-  ]
+  ],
+  "views": {
+    "hall": {
+      "label": "Основной зал",
+      "image": "hall.webp",
+      "links": [
+        [
+          "center",
+          "Пройти в зал"
+        ]
+      ]
+    },
+    "center": {
+      "label": "Середина зала",
+      "image": "center.webp",
+      "links": [
+        [
+          "hall",
+          "Ко входу"
+        ],
+        [
+          "bar",
+          "Бар"
+        ],
+        [
+          "terrace",
+          "Выйти на террасу"
+        ],
+        [
+          "vip-view",
+          "Посмотреть VIP"
+        ]
+      ]
+    },
+    "bar": {
+      "label": "Контактный бар",
+      "image": "bar.webp",
+      "links": [
+        [
+          "center",
+          "В центр зала"
+        ]
+      ]
+    },
+    "terrace": {
+      "label": "Терраса",
+      "image": "terrace.webp",
+      "links": [
+        [
+          "center",
+          "В центр зала"
+        ]
+      ]
+    },
+    "vip-view": {
+      "label": "VIP из основного зала",
+      "image": "vip-view.webp",
+      "links": [
+        [
+          "center",
+          "В центр зала"
+        ],
+        [
+          "vip",
+          "Войти в VIP"
+        ]
+      ]
+    },
+    "vip": {
+      "label": "VIP-зал",
+      "image": "vip.webp",
+      "links": [
+        [
+          "vip-view",
+          "К перегородке"
+        ],
+        [
+          "center",
+          "В центр зала"
+        ]
+      ]
+    }
+  }
 }

@@ -19,13 +19,13 @@ const order = new Map();
 const form = $('reserve');
 const {date, time, guests} = form.elements;
 let data, table, selected = false, returnToBooking = false;
-let origin;
+let origin, frameRequest = 0;
 const demoBusy = '19:00';
 
 function initialize(config) {
   data = config;
   table = data.tables.find(candidate => candidate.id === data.pilot);
-  $('outline').setAttribute('points', data.hotspot);
+  renderRoute('hall');
   for (const item of data.tables) {
     const group = svg('g', {transform:`translate(${item.x} ${22-item.y})`,class:'table'});
     const vip = item.zone === 'VIP';
@@ -38,14 +38,13 @@ function initialize(config) {
     const label=svg('text',{x:0,y:0});
     label.textContent=item.id;
     group.append(label);
-    if (item.id === data.pilot) {
-      group.id='map-pilot';
-      group.classList.add('pilot');
-      group.setAttribute('role','button');
-      group.setAttribute('tabindex','0');
-      group.setAttribute('aria-label',`Выбрать стол ${item.id} на плане`);
-      activate(group);
-    }
+    group.dataset.table = item.id;
+    group.classList.add('pilot');
+    group.setAttribute('role','button');
+    group.setAttribute('tabindex','0');
+    group.setAttribute('aria-label',`Выбрать стол ${item.id} на плане`);
+    activate(group, item.id);
+    $('table-picker').add(new Option(`${item.id} · ${item.zone}`, item.id));
     $('tables').append(group);
   }
   $('table-meta').textContent = `${table.zone} · до ${table.seats} гостей · деморежим`;
@@ -56,35 +55,69 @@ function initialize(config) {
   guests.value='2';
   $('category').add(new Option('Все блюда',''));
   for (const category of new Set(data.dishes.map(dish => dish.category))) $('category').add(new Option(category));
-  activate($('hotspot'));
-  $('plan-select').onclick = openBooking;
+  activate($('hotspot'), data.pilot);
+  $('table-picker').value = data.pilot;
+  $('plan-select').onclick = () => openBooking($('table-picker').value);
   $('menu').onclick = () => openMenu(false);
 }
 
-function activate(element) {
-  element.addEventListener('click', openBooking);
+function activate(element, id) {
+  const choose = () => openBooking(id);
+  element.addEventListener('click', choose);
   element.addEventListener('keydown', event => {
     if (!['Enter',' '].includes(event.key)) return;
     event.preventDefault();
-    openBooking();
+    choose();
   });
 }
 
-function show(view) {
-  $('scene').hidden = view === 'plan';
-  $('plan').hidden = view !== 'plan';
-  $('photo').hidden = $('hero').hidden = view === 'seat';
-  $('seat').hidden = $('back').hidden = view !== 'seat';
-  $('interior').setAttribute('aria-pressed',view !== 'plan');
-  $('layout').setAttribute('aria-pressed',view === 'plan');
+function renderRoute(scene) {
+  const config = data.views[scene];
+  $('tour-nav').replaceChildren();
+  $('tour-nav').hidden = false;
+  for (const [destination, label] of config.links) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.onclick = () => show(destination);
+    $('tour-nav').append(button);
+  }
+  $('tour-nav').setAttribute('aria-label', config.label + ' · маршрут');
 }
-$('interior').onclick = $('back').onclick = () => show('hall');
+function show(next) {
+  const request = ++frameRequest;
+  $('scene').hidden = next === 'plan';
+  $('plan').hidden = next !== 'plan';
+  $('interior').setAttribute('aria-pressed',next !== 'plan');
+  $('layout').setAttribute('aria-pressed',next === 'plan');
+  if (next === 'plan') return;
+  $('photo').hidden = $('hero').hidden = next !== 'hall';
+  $('seat').hidden = $('back').hidden = next !== 'seat';
+  $('tour-frame').hidden = ['hall','seat'].includes(next);
+  $('tour-nav').hidden = next === 'seat';
+  if (next === 'seat') return;
+  renderRoute(next);
+  if (next === 'hall') return;
+  const config = data.views[next];
+  const frame = $('tour-frame');
+  frame.alt = config.label;
+  frame.src = config.image;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  frame.decode().then(() => {
+    if (request === frameRequest && !motion.matches) {
+      frame.animate(next === 'center'
+        ? [{opacity:.55,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}]
+        : [{opacity:.52},{opacity:1}], {duration:420,easing:'ease-out'});
+    }
+  }).catch(() => { if (request === frameRequest) $('error').hidden = false; });
+}
+$('interior').onclick = () => show('hall');
+$('back').onclick = () => show('hall');
 $('layout').onclick = $('choose').onclick = () => show('plan');
 
 function slotStatus() {
   if (!date.value || date.value < date.min) return ['Укажите дату визита.',false];
   if (+guests.value > table.seats) return ['Стол не подходит по вместимости.',false];
-  if (time.value === demoBusy || bookings.some(booking => booking.date === date.value && booking.time === time.value)) return ['Занят на выбранное время.',false];
+  if (time.value === demoBusy || bookings.some(booking => (booking.table || data.pilot) === table.id && booking.date === date.value && booking.time === time.value)) return ['Занят на выбранное время.',false];
   return ['Свободен на выбранное время.',true];
 }
 function updateStatus() {
@@ -92,11 +125,16 @@ function updateStatus() {
   $('availability').textContent = message;
   $('confirm').disabled = !available;
 }
-function openBooking() {
+function openBooking(id = table.id) {
+  table = data.tables.find(item => item.id === id);
+  $('booking-title').textContent = 'Стол ' + table.id;
+  $('table-meta').textContent = `${table.zone} · до ${table.seats} гостей · деморежим`;
+  $('table-picker').value = id;
+  $('view-seat').hidden = id !== data.pilot;
   origin = document.activeElement;
   selected = true;
-  $('hotspot').classList.add('selected');
-  $('map-pilot').classList.add('selected');
+  $('hotspot').classList.toggle('selected',id === data.pilot);
+  for (const group of $('tables').children) group.classList.toggle('selected', group.dataset.table === id);
   form.hidden = false;
   $('receipt').hidden = true;
   updateStatus();
@@ -170,7 +208,17 @@ function renderDishes() {
       refreshOrder();
     };
     refreshOrder();
-    card.append(name,details,favorite,add,count,remove);
+    const photo = document.createElement('img');
+    photo.src = dish.image;
+    photo.alt = dish.name;
+    photo.loading = 'lazy';
+    const info = document.createElement('div');
+    const price = document.createElement('strong');
+    price.className = 'price';
+    price.textContent = currency.format(dish.price);
+    details.textContent = dish.description;
+    info.append(name,details,price,favorite,add,count,remove);
+    card.append(photo,info);
     $('dishes').append(card);
   }
   if (!$('dishes').childElementCount) $('dishes').textContent='В этой категории пока нет блюд.';

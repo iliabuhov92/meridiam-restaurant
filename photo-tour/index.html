@@ -21,11 +21,17 @@
     <svg id="photo" viewBox="0 0 836 471" aria-label="Основной зал от входа">
       <image href="./hall.webp" width="836" height="471"/>
       <g id="hotspot" role="button" tabindex="0" aria-label="Выбрать стол М07">
-        <polygon id="outline"/>
+        <path class="hit" d="M500 282H650L692 305V376H500Z"/>
+        <g class="rim">
+          <path class="edge" d="M502 285 Q501 290 503 296 L519 300 Q522 301 526 301 L662 300 Q673 300 676 297 M505 285 L550 285 M595 285 L643 286 Q647 286 654 289 L676 296 M504 298 L520 304 L660 304"/>
+          <path d="M530 340 Q530 314 531 304 M560 343 L559 306 M527 309 Q520 303 534 300 Q552 296 580 301 Q587 302 587 311 L585 337 Q582 344 576 345 L542 344 Q531 344 527 337 Z M536 346 L534 371 M576 345 L578 365 M615 319 Q620 305 626 304 M659 303 Q676 303 682 310 L680 327 M645 303 L644 315 M522 304 L522 333 M558 274 Q563 269 582 269 Q595 270 600 281 M618 279 Q622 271 642 272 Q653 273 657 284"/>
+        </g>
         <rect x="552" y="253" width="54" height="32" rx="16"/>
         <text x="579" y="269">М07</text>
       </g>
     </svg>
+    <img id="tour-frame" alt="" hidden>
+    <div id="tour-nav" aria-label="Точки маршрута"></div>
     <img id="seat" src="./seat.webp" alt="Эскиз вида с места гостя" hidden>
     <div class="hero" id="hero">
       <div><p>ОСНОВНОЙ ЗАЛ</p><h1>Ваш столик<br>на этот вечер</h1></div>
@@ -35,7 +41,7 @@
   </section>
   <section id="plan" hidden>
     <h2>План столиков</h2>
-    <p>Выберите М07 для тестового бронирования.</p>
+    <p>Выберите стол и время визита.</p>
     <svg id="map" viewBox="-0.5 -0.5 25 23" aria-label="Расположение двадцати столиков">
       <path class="room" d="M0 0H18V6H24V22H0Z M0 6H7 M9 6H18 M16 6V9.05 M16 10.35V22 M16 13H24 M0 17H7 M9 17H16"/>
       <rect class="fixture" x=".65" y="9.3" width="1.7" height="5.65" rx=".15"/>
@@ -47,7 +53,8 @@
       <text class="map-label" x="8" y="21.3">ВХОД</text>
       <g id="tables"></g>
     </svg>
-    <button id="plan-select" class="primary">Выбрать М07</button>
+    <label class="table-picker">Столик <select id="table-picker"></select></label>
+    <button id="plan-select" class="primary">Выбрать стол</button>
   </section>
   <p id="error" role="alert" hidden>Не удалось загрузить данные. Обновите страницу.</p>
 </main>
