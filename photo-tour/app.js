@@ -19,7 +19,7 @@ const order = new Map();
 const form = $('reserve');
 const {date, time, guests} = form.elements;
 let data, table, selected = false, returnToBooking = false;
-let origin, frameRequest = 0;
+let origin, frameRequest = 0, currentScene = 'hall';
 const demoBusy = '19:00';
 
 function initialize(config) {
@@ -85,6 +85,7 @@ function renderRoute(scene) {
 }
 async function show(next) {
   const request = ++frameRequest;
+  const previousScene = currentScene;
   let image;
   const config = data?.views[next];
   const status = $('route-status');
@@ -108,6 +109,7 @@ async function show(next) {
   $('interior').setAttribute('aria-pressed',next !== 'plan');
   $('layout').setAttribute('aria-pressed',next === 'plan');
   if (next === 'plan') return;
+  currentScene = next;
   $('photo').toggleAttribute('hidden', next !== 'hall');
   $('hero').hidden = next !== 'hall';
   $('seat').hidden = $('back').hidden = next !== 'seat';
@@ -120,14 +122,15 @@ async function show(next) {
   frame.alt = config.label;
   frame.src = image.src;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    frame.animate(next === 'center'
-      ? [{opacity:.35,transform:'scale(1)'},{opacity:1,transform:'scale(1.045)'}]
-      : [{opacity:.35},{opacity:1}], {duration:500,easing:'ease-out'});
+    // Settle at the exact final geometry: no scale snap at animation end.
+    frame.animate(previousScene === 'hall' && next === 'center'
+      ? [{opacity:.65,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}]
+      : [{opacity:.65},{opacity:1}], {duration:500,easing:'ease-out'});
   }
 }
 
 $('interior').onclick = () => show('hall');
-$('back').onclick = () => show('hall');
+$('back').onclick = () => { show('hall'); openBooking(); };
 $('layout').onclick = $('choose').onclick = () => show('plan');
 
 function slotStatus() {
@@ -153,6 +156,7 @@ function openBooking(id = table.id) {
   for (const group of $('tables').children) group.classList.toggle('selected', group.dataset.table === id);
   form.hidden = false;
   $('receipt').hidden = true;
+  $('booking-order').textContent = orderText() ? 'Предзаказ: ' + orderText() : 'Предзаказ пока не добавлен.';
   updateStatus();
   $('booking').showModal();
 }
@@ -256,7 +260,7 @@ $('booking').addEventListener('close', () => {
   if (!$('food').open && $('seat').hidden && origin?.isConnected) origin.focus();
 });
 
-fetch('./data.json?v=route-3').then(response => {
+fetch('./data.json?v=tour-4').then(response => {
   if (!response.ok) throw new Error('Ошибка загрузки данных');
   return response.json();
 }).then(initialize).catch(error => { $('error').hidden=false; console.error(error); });
