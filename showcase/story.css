@@ -40,7 +40,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(prefers-reduced-motion:reduce){.story-ready .presentation{height:auto}}
 
 @media(max-height:650px) and (max-width:800px){
- .story-ready .presentation-copy:not(.story-intro),.story-ready .presentation-copy[data-chapter="5"]{top:51%}
+ .story-ready .presentation-copy:not(.story-intro),.story-ready .presentation-copy[data-chapter="5"]{top:49%}
  .story-ready .presentation-copy:not(.story-intro) h2{font-size:26px}
  .presentation-copy:not(.story-intro) .chapter-description{font-size:11px;line-height:1.5;margin-top:10px}
  .presentation-copy:not(.story-intro) .chapter-actions{margin-top:10px}
