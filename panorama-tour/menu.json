@@ -1,0 +1,47 @@
+{
+  "categories": [
+    "Закуски",
+    "Салаты",
+    "Супы",
+    "Основные блюда",
+    "Паста и ризотто",
+    "Гриль",
+    "Гарниры",
+    "Десерты",
+    "Напитки"
+  ],
+  "dishes": [
+    {
+      "id": "tuna",
+      "name": "Тартар из тунца",
+      "description": "Тунец, авокадо, соус понзу, кунжут",
+      "category": "Закуски",
+      "price": 2490,
+      "image": "assets/tuna-tartare.png"
+    },
+    {
+      "id": "burrata",
+      "name": "Салат с бурратой",
+      "description": "Буррата, спелые томаты, руккола и бальзамик",
+      "category": "Салаты",
+      "price": 1690,
+      "image": "../photo-tour/burrata.webp"
+    },
+    {
+      "id": "soup",
+      "name": "Крем-суп из белых грибов",
+      "description": "Белые грибы, сливки, трюфельное масло и хрустящие гренки",
+      "category": "Супы",
+      "price": 890,
+      "image": "../photo-tour/soup.webp"
+    },
+    {
+      "id": "ribeye",
+      "name": "Стейк рибай",
+      "description": "Говядина на гриле с соусом демиглас",
+      "category": "Гриль",
+      "price": 4990,
+      "image": "../photo-tour/ribeye.webp"
+    }
+  ]
+}

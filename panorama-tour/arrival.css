@@ -1,0 +1,6 @@
+/* Preview and walkthrough use one opaque canvas: no image overlay or blur. */
+.embedded-preview body>header,.embedded-preview .tour-controls,.embedded-preview #walk-links,.embedded-preview #terrace-tables,.embedded-preview #table-hotspot{opacity:0;visibility:hidden;pointer-events:none}
+.embedded-preview canvas{pointer-events:none}
+.embedded-preview #status{display:none}
+body>header,.tour-controls,#terrace-tables{transition:opacity .35s ease}
+@media(prefers-reduced-motion:reduce){body>header,.tour-controls,#terrace-tables{transition:none}}

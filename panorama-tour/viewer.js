@@ -1,0 +1,227 @@
+import {createFloorplan} from './floorplan.js?v=d44e4bb7abfc';
+import {initDining} from './menu.js?v=b2eda85d1d28';
+import {hydrateIcons} from './icons.js?v=7ab166e6533f';
+import {project,screenUV,decodeIndex,indexAtUV} from './tour-space.js?v=24e11d644261';
+hydrateIcons();
+const embeddedHome=new URLSearchParams(location.search).get('embed')==='home'&&parent!==window;
+const $=s=>document.querySelector(s),canvas=$('#view'),status=$('#status'),hotspot=$('#table-hotspot'),walkLayer=$('#walk-links');
+const scene=await fetch('scene.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()});
+const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
+let yaw=0,pitch=0,fov=1.35,current='aisle',active=null,previous=null,fade=1,request=0,oldAngles=[0,0];
+let dining=null,bookingTable='М07',hoveredTable=null,highlightTable=null,highlightAmount=0,highlightRequest=0;
+const cache=new Map(),loaded=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const tableIndex=id=>scene.tableIndex.indexOf(id);
+const preferredTable=()=>scene.views[current].table||scene.views[current].selectionTable||'М07';
+function selectBooking(id){if(!scene.tables.some(t=>t.id===id))return;bookingTable=id;canvas.dataset.selectedTable=id;dining?.setTable(id)}
+async function openTable(id){
+ if(!scene.tables.some(t=>t.id===id))return;
+ await diningReady;selectBooking(id);setHighlight(id);updateMap();dining.reserve();
+}
+const updateMap=createFloorplan(scene,()=>current,id=>show(id),()=>bookingTable,selectBooking,openTable);
+let program,uniforms={},lifeTexture=null,windCleanTexture=null,windMaskTexture=null,windReady=false,lifeClock=0,lifeStrength=0;
+function setHomeLife(time,strength){lifeClock=time;lifeStrength=strength;canvas.dataset.lifeTime=time.toFixed(3);canvas.dataset.lifeStrength=strength.toFixed(3)}
+if(gl){
+ const compile=(type,source)=>{const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh};
+ program=gl.createProgram();
+ gl.attachShader(program,compile(gl.VERTEX_SHADER,'attribute vec2 pos;varying vec2 uv;void main(){uv=pos;gl_Position=vec4(pos,0.,1.);}'));
+ gl.attachShader(program,compile(gl.FRAGMENT_SHADER,`precision highp float;
+ varying vec2 uv;uniform sampler2D pano,oldPano,mask,lifeMask,windClean,windMask;
+ uniform float lifeTime,lifeAmount,windAvailable;
+ uniform float yaw,pitch,oldYaw,oldPitch,aspect,fov,fade,highlight,selectedIndex;uniform vec2 texel;
+ vec2 sphere(float ya,float pi){vec3 d=normalize(vec3(uv.x*aspect*tan(fov*.5),uv.y*tan(fov*.5),-1.));float cp=cos(pi),sp=sin(pi);d=vec3(d.x,cp*d.y-sp*d.z,sp*d.y+cp*d.z);float cy=cos(ya),sy=sin(ya);d=vec3(cy*d.x+sy*d.z,d.y,-sy*d.x+cy*d.z);return vec2(fract(atan(d.x,-d.z)/6.2831853+.5),asin(clamp(d.y,-1.,1.))/3.14159265+.5);}
+ float region(vec2 p){return (1.-step(.25,abs(floor(texture2D(mask,vec2(fract(p.x),clamp(p.y,0.,1.))).r*32.+.5)-selectedIndex)))*step(.5,selectedIndex);}
+ vec2 windUV(vec2 p){return (p-vec2(.12,.20))/vec2(.26,.38);}
+ vec2 windSample(vec2 p){vec2 q=windUV(p);float inside=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);return texture2D(windMask,clamp(q,0.,1.)).rg*inside;}
+ void main(){vec2 p=sphere(yaw,pitch);vec3 col=texture2D(pano,p).rgb;
+ if(lifeAmount>0.){
+  vec3 detail=texture2D(lifeMask,p).rgb;
+  if(windAvailable>.5){
+   // Two real scene layers: reveal the clean background as whole silhouettes move.
+   // All displacement is confined to plant masks; architecture is sampled unchanged.
+   float crown=pow(clamp((p.y-.478)/.057,0.,1.),1.45);
+   float breeze=.72*sin(lifeTime*1.42)+.28*sin(lifeTime*.73);
+   vec2 treeUV=p-vec2(.0035*breeze*crown,.00065*sin(lifeTime*1.42+.5)*crown)*lifeAmount;
+   float hedge=.72*sin(lifeTime*1.63+p.x*32.)+.28*sin(lifeTime*.81+p.x*47.);
+   vec2 shrubUV=p-vec2(.00165*hedge,.00045*sin(lifeTime*1.63+p.x*32.+.6))*lifeAmount;
+   treeUV.x=fract(treeUV.x);shrubUV.x=fract(shrubUV.x);
+   vec2 original=windSample(p);
+   vec2 occupied=original;
+   vec2 edge=vec2(1./4096.,1./2048.);
+   occupied=max(occupied,windSample(p+vec2(edge.x,0.)));
+   occupied=max(occupied,windSample(p-vec2(edge.x,0.)));
+   occupied=max(occupied,windSample(p+vec2(0.,edge.y)));
+   occupied=max(occupied,windSample(p-vec2(0.,edge.y)));
+   vec3 background=mix(col,texture2D(windClean,clamp(windUV(p),0.,1.)).rgb,clamp(occupied.r+occupied.g,0.,1.));
+   float shrub=windSample(shrubUV).g,tree=windSample(treeUV).r;
+   vec3 moving=mix(background,texture2D(pano,shrubUV).rgb,shrub);
+   moving=mix(moving,texture2D(pano,treeUV).rgb,tree);
+   col=mix(col,moving,smoothstep(0.,.12,lifeAmount));
+  }
+  float seed=floor(p.x*180.)*.71;
+  float flicker=.52*sin(lifeTime*2.13+seed)+.31*sin(lifeTime*3.71+seed*1.7)+.17*sin(lifeTime*6.17+seed*.63);
+  col*=1.+lifeAmount*flicker*(detail.g*.16+detail.b*.12);
+ }
+ if(highlight>.001&&selectedIndex>.5){float m=region(p);
+ float blur=(4.*m+2.*(region(p+vec2(texel.x,0.))+region(p-vec2(texel.x,0.))+region(p+vec2(0.,texel.y))+region(p-vec2(0.,texel.y)))+region(p+texel)+region(p-texel)+region(p+vec2(texel.x,-texel.y))+region(p+vec2(-texel.x,texel.y)))/16.;
+ float glow=max(0.,blur-m)*.24;col=mix(col,vec3(.88,.73,.51),(m*.045+glow)*highlight);
+  }
+ gl_FragColor=vec4(fade>=.999?col:mix(texture2D(oldPano,sphere(oldYaw,oldPitch)).rgb,col,fade),1.);}`));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+ const pos=gl.getAttribLocation(program,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+ for(const k of ['pano','oldPano','mask','yaw','pitch','oldYaw','oldPitch','aspect','fov','fade','highlight','selectedIndex','texel','lifeMask','lifeTime','lifeAmount','windClean','windMask','windAvailable'])uniforms[k]=gl.getUniformLocation(program,k);
+ const empty=document.createElement('canvas');empty.width=empty.height=1;lifeTexture=texture(empty);windCleanTexture=texture(empty);windMaskTexture=texture(empty);
+}else status.textContent='Панорамный обзор недоступен. Выберите стол на плане зала.';
+function viewPose(v){const portrait=innerWidth<innerHeight;return {yaw:portrait?(v.portraitYaw??v.yaw):v.yaw,pitch:portrait?(v.portraitPitch??v.pitch):v.pitch,fov:portrait?(v.portraitFov??v.fov??1.35):(v.fov??1.35)}}
+function projected(position){return project(position,scene.views[current].position,yaw,pitch,fov,innerWidth,innerHeight)}
+function pickedIndex(x,y){if(!active)return 0;const [u,v]=screenUV(x,y,innerWidth,innerHeight,yaw,pitch,fov);return indexAtUV(active.ids,active.maskWidth,active.maskHeight,u,v)}
+function hit(x,y){return scene.tableIndex[pickedIndex(x,y)]||null}
+function marker(){
+ if(!active||fade<1||current==='terrace'){hotspot.hidden=true;return}
+ const id=hoveredTable||bookingTable,t=scene.tables.find(t=>t.id===id),p=projected([...t.world,.79]);
+ const floorTop=$('.tour-controls').getBoundingClientRect().top;
+ hotspot.hidden=p.depth<=0||p.x<48||p.x>innerWidth-48||p.y<90||p.y>floorTop-45||pickedIndex(p.x,p.y)!==tableIndex(id);
+ if(hotspot.hidden)return;
+ hotspot.dataset.table=id;hotspot.innerHTML=id+' <span>'+t.seats+(t.seats===4?' гостя</span>':' гостей</span>');
+ hotspot.setAttribute('aria-label','Выбрать стол '+id);hotspot.style.left=p.x+'px';hotspot.style.top=p.y+'px';
+}
+const terraceLayer=$('#terrace-tables');
+const terraceButtons=scene.tables.filter(t=>t.id.startsWith('Т')).map(table=>{
+ const button=document.createElement('button');button.className='table-callout';button.hidden=true;
+ button.textContent=table.id;button.setAttribute('aria-label','Выбрать стол '+table.id+' · '+table.seats+' гостя');
+ button.onclick=()=>openTable(table.id);button.onpointerenter=button.onfocus=()=>setHighlight(table.id);button.onpointerleave=button.onblur=()=>setHighlight(null);
+ terraceLayer.append(button);return {table,button};
+});
+function drawTerraceTables(){
+ const bottom=$('.tour-controls').getBoundingClientRect().top-34,used=[];
+ for(const {table,button} of terraceButtons){
+  const p=projected([...table.world,.80]);
+  button.hidden=current!=='terrace'||fade<1||p.depth<=0||p.x<32||p.x>innerWidth-32||p.y<85||p.y>bottom||pickedIndex(p.x,p.y)!==tableIndex(table.id)||used.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<64);
+  if(!button.hidden){used.push(p);button.style.left=p.x+'px';button.style.top=p.y+'px'}
+ }
+}
+let walkButtons=[];
+function buildWalkLinks(){
+ walkLayer.replaceChildren();walkButtons=[];
+ for(const link of scene.walkLinks?.[current]||[]){
+  const button=document.createElement('button');button.className='floor-link';button.dataset.target=link.target;
+  const label=scene.views[link.target].label==='Из прохода'?'Основной зал':scene.views[link.target].label;
+  button.setAttribute('aria-label','Перейти: '+label);
+  button.innerHTML='<svg aria-hidden="true"><path class="floor-ring"/><path class="floor-core"/></svg><span class="floor-label"></span>';
+  button.querySelector('span').textContent=label;button.onclick=()=>show(link.target);walkLayer.append(button);walkButtons.push({button,link});
+ }
+}
+function drawWalkLinks(){
+ const bottom=$('.tour-controls').getBoundingClientRect().top-36,used=[];
+ for(const {button,link} of walkButtons){
+  const centre=projected(link.position),points=[];
+  for(let i=0;i<40;i++){const a=i*Math.PI*2/40;points.push(projected([link.position[0]+Math.cos(a)*link.radius,link.position[1]+Math.sin(a)*link.radius,link.position[2]]))}
+  const hidden=fade<1||centre.depth<=0||points.some(p=>p.depth<=0)||centre.x<58||centre.x>innerWidth-58||centre.y<100||centre.y>bottom||used.some(p=>Math.abs(p.x-centre.x)<118&&Math.abs(p.y-centre.y)<70);
+  button.hidden=hidden;if(hidden)continue;used.push(centre);
+  const w=Math.max(48,...points.map(p=>Math.abs(p.x-centre.x)*2+6)),h=Math.max(44,...points.map(p=>Math.abs(p.y-centre.y)*2+6));
+  button.style.cssText=`left:${centre.x}px;top:${centre.y}px;width:${w}px;height:${h}px`;
+  const svg=button.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const path=(scale)=>points.map((p,i)=>(i?'L':'M')+(w/2+(p.x-centre.x)*scale).toFixed(2)+' '+(h/2+(p.y-centre.y)*scale).toFixed(2)).join(' ')+'Z';
+  button.querySelector('.floor-ring').setAttribute('d',path(1));button.querySelector('.floor-core').setAttribute('d',path(.57));
+ }
+}
+function draw(){
+ if(!gl||!active)return;
+ const ratio=Math.min(devicePixelRatio,2),w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.useProgram(program);
+ for(const [k,v] of Object.entries({yaw,pitch,oldYaw:oldAngles[0],oldPitch:oldAngles[1],aspect:w/h,fov,fade,lifeTime:lifeClock,windAvailable:windReady?1:0,lifeAmount:embeddedHome&&current==='terrace'?lifeStrength:0,highlight:highlightAmount,selectedIndex:highlightTable?tableIndex(highlightTable):0}))gl.uniform1f(uniforms[k],v);
+ for(const [unit,key,tex] of [[0,'pano',active.texture],[1,'oldPano',(previous||active).texture],[2,'mask',active.mask],[3,'lifeMask',lifeTexture],[4,'windClean',windCleanTexture],[5,'windMask',windMaskTexture]]){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(uniforms[key],unit)}
+ gl.uniform2f(uniforms.texel,2/active.maskWidth,2/active.maskHeight);gl.drawArrays(gl.TRIANGLES,0,6);if(!document.documentElement.classList.contains('embedded-preview')){marker();drawWalkLinks();drawTerraceTables()}
+}
+function setHighlight(id){
+ hoveredTable=id;canvas.dataset.hoveredTable=id||'';const token=++highlightRequest;
+ if(id!==highlightTable&&id){highlightTable=id;highlightAmount=0}
+ const start=performance.now(),from=highlightAmount,to=id?1:0;
+ function tick(now){if(token!==highlightRequest)return;const t=reduced.matches?1:Math.min(1,(now-start)/160);highlightAmount=from+(to-from)*(t*t*(3-2*t));draw();if(t<1)requestAnimationFrame(tick);else if(!id)highlightTable=null}
+ requestAnimationFrame(tick);
+}
+function texture(img,nearest=false){
+ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+ for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,nearest?gl.NEAREST:gl.LINEAR);
+ for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return t;
+}
+async function load(name){
+ const v=scene.views[name],key=v.image+'|'+v.picking;
+ if(cache.has(key)){const entry=cache.get(key);cache.delete(key);cache.set(key,entry);return entry}
+ const promise=(async()=>{
+  const images=await Promise.all([v.image,v.picking].map(async url=>{const im=new Image();im.src=url;await im.decode();return im}));
+  const c=document.createElement('canvas');c.width=images[1].width;c.height=images[1].height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(images[1],0,0);
+  const rgba=ctx.getImageData(0,0,c.width,c.height).data,ids=new Uint8Array(c.width*c.height);
+  for(let i=0;i<ids.length;i++)ids[i]=decodeIndex(rgba[i*4]);
+  const entry={texture:texture(images[0]),mask:texture(images[1],true),maskWidth:c.width,maskHeight:c.height,ids};loaded.set(key,entry);return entry;
+ })();cache.set(key,promise);try{return await promise}catch(e){cache.delete(key);throw e}
+}
+function trimCache(){for(const key of cache.keys()){if(cache.size<=4)break;const entry=loaded.get(key);if(entry&&entry!==active&&entry!==previous){gl.deleteTexture(entry.texture);gl.deleteTexture(entry.mask);cache.delete(key);loaded.delete(key)}}canvas.dataset.cachedViews=loaded.size}
+async function show(name,{immediate=false}={}){
+ if(!gl||!scene.views[name])return;const token=++request;canvas.dataset.ready='false';status.textContent='Открываем вид…';
+ try{
+  const next=await load(name);if(token!==request){trimCache();return}
+  previous=active;oldAngles=[yaw,pitch];active=next;current=name;selectBooking(preferredTable());
+  const address=new URL(location.href);address.searchParams.set('view',name);address.searchParams.set('rev',scene.revision);history.replaceState(null,'',address);
+  canvas.dataset.view=name;canvas.dataset.revision=scene.revision;canvas.dataset.panorama=scene.views[name].image;canvas.dataset.mask=scene.views[name].picking;
+  ({yaw,pitch,fov}=viewPose(scene.views[name]));hoveredTable=highlightTable=null;highlightAmount=0;highlightRequest++;canvas.dataset.hoveredTable='';
+  fade=previous&&!reduced.matches&&!immediate?0:1;$('#point').textContent=scene.views[name].label;$('#viewpoint').value=name;status.textContent='';updateMap();buildWalkLinks();draw();
+  const start=performance.now();function animate(now){if(token!==request)return;fade=Math.min(1,(now-start)/320);draw();if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true'}}
+  canvas.dataset.ready='false';if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true'}
+  if(embeddedHome)parent.postMessage({type:'meridiam:view',view:name},location.origin);
+ }catch(e){if(token===request){$('#viewpoint').value=current;status.textContent='Не удалось открыть обзор. Выберите нужный вид ещё раз.'}console.error(e)}
+}
+const pointers=new Map();let startPoint,dragged=false,pinch=0;
+canvas.addEventListener('pointerdown',e=>{
+ if(!pointers.size){startPoint=[e.clientX,e.clientY];dragged=false}
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);
+ if(pointers.size===2){const p=[...pointers.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);dragged=true}
+});
+canvas.addEventListener('pointermove',e=>{
+ const old=pointers.get(e.pointerId);
+ if(!old){const id=hit(e.clientX,e.clientY);if(id!==hoveredTable)setHighlight(id);canvas.style.cursor=id?'pointer':'grab';return}
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pointers.size===2){const p=[...pointers.values()],distance=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(distance>0&&pinch>0)fov=Math.max(.7,Math.min(1.6,fov*pinch/distance));pinch=distance;dragged=true}
+ else{yaw-=(e.clientX-old[0])*.004;pitch=Math.max(-1.25,Math.min(1.25,pitch+(e.clientY-old[1])*.004));if(Math.hypot(e.clientX-startPoint[0],e.clientY-startPoint[1])>6)dragged=true}
+ if(hoveredTable)setHighlight(null);draw();
+});
+canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(!dragged&&fade===1){const id=hit(e.clientX,e.clientY);if(id)openTable(id)}});
+canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);dragged=true});
+canvas.addEventListener('pointerleave',e=>{if(!pointers.size&&e.relatedTarget!==hotspot)setHighlight(null)});
+canvas.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&hoveredTable){e.preventDefault();openTable(hoveredTable);return}
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
+ yaw+=e.key==='ArrowLeft'?.1:e.key==='ArrowRight'?-.1:0;pitch=Math.max(-1.25,Math.min(1.25,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));setHighlight(null);draw();
+});
+canvas.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(.7,Math.min(1.6,fov+e.deltaY*.001));draw()},{passive:false});let portraitMode=innerWidth<innerHeight;window.addEventListener('resize',()=>{const portrait=innerWidth<innerHeight;if(portrait!==portraitMode&&current==='terrace')({yaw,pitch,fov}=viewPose(scene.views[current]));portraitMode=portrait;draw()});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();status.textContent='Обзор приостановлен. Обновите страницу, чтобы продолжить.'});
+hotspot.onclick=()=>openTable(hotspot.dataset.table);hotspot.onfocus=()=>setHighlight(hotspot.dataset.table);hotspot.onblur=()=>setHighlight(null);
+hotspot.onpointerenter=()=>setHighlight(hotspot.dataset.table);hotspot.onpointerleave=()=>setHighlight(null);
+const picker=$('#viewpoint');
+for(const [label,match] of [['Зал и вход',id=>!id.startsWith('vip')&&!id.startsWith('terrace')],['VIP-зал',id=>id.startsWith('vip')],['Терраса',id=>id.startsWith('terrace')]]){
+ const group=document.createElement('optgroup');group.label=label;
+ for(const [id,view] of Object.entries(scene.views)){if(!match(id))continue;const option=document.createElement('option');option.value=id;option.textContent=view.label;group.append(option)}picker.append(group);
+}
+picker.onchange=e=>show(e.target.value);
+const diningReady=initDining({tables:scene.tables,zones:scene.zones}).then(controller=>{dining=controller;dining.setTable(bookingTable);return controller}).catch(error=>{console.error(error);status.textContent='Меню не загрузилось. Обновите страницу, чтобы повторить.';throw error});
+updateMap();const params=new URLSearchParams(location.search),initial=params.get('view');
+await show(Object.hasOwn(scene.views,initial)?initial:'aisle');
+await diningReady;
+// Old bookmarked arrival links now open the sharp panorama directly.
+if(params.has('arrival')){const address=new URL(location.href);address.searchParams.delete('arrival');history.replaceState(null,'',address)}
+if(embeddedHome){
+ if(gl&&scene.homeWind){
+  Promise.all([scene.homeWind.clean,scene.homeWind.mask].map(async src=>{const im=new Image();im.src=src;await im.decode();return im})).then(([clean,mask])=>{
+   gl.deleteTexture(windCleanTexture);gl.deleteTexture(windMaskTexture);windCleanTexture=texture(clean);windMaskTexture=texture(mask);windReady=true;canvas.dataset.windLayers='ready';draw();
+  }).catch(()=>{canvas.dataset.windLayers='unavailable'});
+ }
+ if(gl&&scene.homeLifeMask){const im=new Image();im.src=scene.homeLifeMask;im.decode().then(()=>{const previousMask=lifeTexture;lifeTexture=texture(im);gl.deleteTexture(previousMask);canvas.dataset.lifeMask='ready';draw()}).catch(()=>{canvas.dataset.lifeMask='unavailable'})}
+ const {connectHomeTour}=await import('./home-bridge.js?v=ab227add4079');
+ await connectHomeTour({canvas,show,draw,setLife:setHomeLife,getPose:()=>({yaw,pitch,fov}),setPose:pose=>{({yaw,pitch,fov}=pose)},getView:()=>current,defaultPose:()=>viewPose(scene.views[current]),available:()=>!!active,reduced});
+}
+const panel=params.get('panel');
+if(panel==='menu'||panel==='plan'){
+ document.querySelector(panel==='menu'?'#menu':'#plan').click();
+ const address=new URL(location.href);address.searchParams.delete('panel');history.replaceState(null,'',address);
+}

@@ -1,0 +1,1507 @@
+{
+  "originPlan": [
+    10.55,
+    10.65
+  ],
+  "views": {
+    "terrace": {
+      "position": [
+        6.05,
+        10.35,
+        1.75
+      ],
+      "yaw": 2.17,
+      "pitch": -0.09,
+      "label": "Терраса",
+      "selectionTable": "Т04",
+      "marker": true,
+      "image": "assets/terrace-overview-6k-c21f3f38f772e253.jpg",
+      "mask": "assets/terrace-overview-selected-2c4416684af57a5f.png",
+      "picking": "assets/terrace-overview-tables-3e9d6dab9bf00d65.png",
+      "fov": 0.95,
+      "portraitYaw": 2.08,
+      "portraitPitch": -0.16,
+      "portraitFov": 1.18
+    },
+    "terrace-t01": {
+      "position": [
+        -8.579999923706055,
+        6.880001068115234,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.22,
+      "label": "За столом Т01",
+      "table": "Т01",
+      "selectionTable": "Т01",
+      "image": "assets/terrace-t01-48081522ac18e5a5.jpg",
+      "mask": "assets/terrace-t01-ae2b6737b71ba669.png",
+      "picking": "assets/terrace-t01-tables-4ef4685791a47c6d.png"
+    },
+    "terrace-t02": {
+      "position": [
+        -5.180000305175781,
+        6.880001068115234,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.22,
+      "label": "За столом Т02",
+      "table": "Т02",
+      "selectionTable": "Т02",
+      "image": "assets/terrace-t02-cbb69b8da8fd3eb9.jpg",
+      "mask": "assets/terrace-t02-02a8773533ef5be9.png",
+      "picking": "assets/terrace-t02-tables-f1844be43e81c2bc.png"
+    },
+    "terrace-t03": {
+      "position": [
+        -6.829999923706055,
+        8.729999542236328,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.22,
+      "label": "За столом Т03",
+      "table": "Т03",
+      "selectionTable": "Т03",
+      "image": "assets/terrace-t03-d059e646c94ce009.jpg",
+      "mask": "assets/terrace-t03-4cc3d6ab26670fb4.png",
+      "picking": "assets/terrace-t03-tables-d66e453e392d2649.png"
+    },
+    "terrace-t04": {
+      "position": [
+        0.7699995040893555,
+        6.880001068115234,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.22,
+      "label": "За столом Т04",
+      "table": "Т04",
+      "selectionTable": "Т04",
+      "image": "assets/terrace-t04-288eea8d31ff7355.jpg",
+      "mask": "assets/terrace-t04-cf0aa128e9b0956b.png",
+      "picking": "assets/terrace-t04-tables-9bf2beaf62acb157.png"
+    },
+    "terrace-t05": {
+      "position": [
+        4.220000267028809,
+        6.880001068115234,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.22,
+      "label": "За столом Т05",
+      "table": "Т05",
+      "selectionTable": "Т05",
+      "image": "assets/terrace-t05-2bb7721121b789b9.jpg",
+      "mask": "assets/terrace-t05-568e43d1904a5e63.png",
+      "picking": "assets/terrace-t05-tables-8a7330b5b14c68af.png"
+    },
+    "terrace-t06": {
+      "position": [
+        2.5199995040893555,
+        8.729999542236328,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.22,
+      "label": "За столом Т06",
+      "table": "Т06",
+      "selectionTable": "Т06",
+      "image": "assets/terrace-t06-feef6342b81b1328.jpg",
+      "mask": "assets/terrace-t06-93b7648946cf58f3.png",
+      "picking": "assets/terrace-t06-tables-1e685560a4e04ad7.png"
+    },
+    "aisle": {
+      "position": [
+        -1.85,
+        -1.65,
+        1.6
+      ],
+      "yaw": -0.35,
+      "pitch": -0.2,
+      "label": "Из прохода",
+      "selectionTable": "М07",
+      "image": "assets/aisle-68efde8d38c75ea1.jpg",
+      "mask": "assets/aisle-f72339d8b7daad8b.png",
+      "picking": "assets/aisle-tables-0924ed5956bdc160.png"
+    },
+    "seat": {
+      "position": [
+        -0.43,
+        -0.72,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М07",
+      "table": "М07",
+      "selectionTable": "М07",
+      "image": "assets/seat-fa59690913abb433.jpg",
+      "mask": "assets/seat-3e3fee016619c97c.png",
+      "picking": "assets/seat-tables-03729f3231e08a4b.png"
+    },
+    "bar": {
+      "position": [
+        -7.300000190734863,
+        -4.399999618530273,
+        1.649999976158142
+      ],
+      "yaw": 0.43,
+      "pitch": -0.1,
+      "label": "Барная зона",
+      "selectionTable": "М07",
+      "image": "assets/bar-6b3005d3ad2adcbb.jpg",
+      "mask": "assets/bar-6eb282c6645fce2f.png",
+      "picking": "assets/bar-tables-b0df848aa4d10f51.png"
+    },
+    "entrance": {
+      "position": [
+        -2.5500000000000007,
+        -6.75,
+        1.6
+      ],
+      "yaw": 3.141592653589793,
+      "pitch": -0.12,
+      "label": "Вход и фойе",
+      "selectionTable": "М07",
+      "image": "assets/entrance-51977fff9165f3e5.jpg",
+      "mask": "assets/entrance-9ac66eef7e11bb88.png",
+      "picking": "assets/entrance-tables-2f01ba2bc97af1a2.png"
+    },
+    "host": {
+      "position": [
+        -2.3500003814697266,
+        -9.449999809265137,
+        1.600000023841858
+      ],
+      "yaw": 0.66,
+      "pitch": -0.12,
+      "label": "Хостес и гардероб",
+      "selectionTable": "М07",
+      "image": "assets/host-f7cb9c915f0e3c99.jpg",
+      "mask": "assets/host-59e13220bf42828b.png",
+      "picking": "assets/host-tables-4a9ecd9c606d849d.png"
+    },
+    "waiting": {
+      "position": [
+        -2.3500003814697266,
+        -9.449999809265137,
+        1.600000023841858
+      ],
+      "yaw": -1.4,
+      "pitch": -0.12,
+      "label": "Ожидание",
+      "panoramaSource": "host",
+      "selectionTable": "М07",
+      "image": "assets/waiting-f7cb9c915f0e3c99.jpg",
+      "mask": "assets/host-59e13220bf42828b.png",
+      "picking": "assets/host-tables-4a9ecd9c606d849d.png"
+    },
+    "vip": {
+      "position": [
+        6.550000190734863,
+        1.6500005722045898,
+        1.6200000047683716
+      ],
+      "yaw": -1.54,
+      "pitch": -0.11,
+      "label": "VIP-зал",
+      "selectionTable": "V01",
+      "image": "assets/vip-9648c4c3e473f809.jpg",
+      "mask": "assets/vip-5a901944d5b9fde0.png",
+      "picking": "assets/vip-tables-64c7d0b5a38ce44e.png"
+    },
+    "vip-v01": {
+      "position": [
+        9.369999885559082,
+        -0.34999942779541016,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.16,
+      "label": "За столом V01",
+      "table": "V01",
+      "selectionTable": "V01",
+      "image": "assets/vip-v01-51109daeaaab5eb0.jpg",
+      "mask": "assets/vip-v01-e54403f6807d68e7.png",
+      "picking": "assets/vip-v01-tables-84bf5403a49a7d1d.png"
+    },
+    "vip-v02": {
+      "position": [
+        9.369999885559082,
+        2.65000057220459,
+        1.2000000476837158
+      ],
+      "yaw": 0,
+      "pitch": -0.16,
+      "label": "За столом V02",
+      "table": "V02",
+      "selectionTable": "V02",
+      "image": "assets/vip-v02-8d4e81e673366db2.jpg",
+      "mask": "assets/vip-v02-f9ac6f5826199b92.png",
+      "picking": "assets/vip-v02-tables-7f0748d2308329da.png"
+    },
+    "terrace-door": {
+      "position": [
+        -2.5500001907348633,
+        6.0,
+        1.6200000047683716
+      ],
+      "yaw": -1.25,
+      "pitch": -0.16,
+      "label": "Терраса · у входа",
+      "selectionTable": "Т02",
+      "marker": true,
+      "image": "assets/terrace-8a739a5dce93ea46.jpg",
+      "mask": "assets/terrace-55be7234042efde6.png",
+      "picking": "assets/terrace-tables-fefe174170034c6b.png",
+      "fov": 1.1
+    }
+  },
+  "tables": [
+    {
+      "id": "М01",
+      "plan": [
+        4.25,
+        7.55
+      ],
+      "world": [
+        -6.300000000000001,
+        -3.1000000000000005
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М02",
+      "plan": [
+        6.45,
+        7.55
+      ],
+      "world": [
+        -4.1000000000000005,
+        -3.1000000000000005
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М03",
+      "plan": [
+        10.55,
+        7.55
+      ],
+      "world": [
+        0.0,
+        -3.1000000000000005
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М04",
+      "plan": [
+        13.38,
+        7.55
+      ],
+      "world": [
+        2.83,
+        -3.1000000000000005
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М05",
+      "plan": [
+        4.25,
+        10.65
+      ],
+      "world": [
+        -6.300000000000001,
+        0.0
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М06",
+      "plan": [
+        6.45,
+        10.65
+      ],
+      "world": [
+        -4.1000000000000005,
+        0.0
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М07",
+      "plan": [
+        10.55,
+        10.65
+      ],
+      "world": [
+        0.0,
+        0.0
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М08",
+      "plan": [
+        13.38,
+        10.65
+      ],
+      "world": [
+        2.83,
+        0.0
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М09",
+      "plan": [
+        4.25,
+        13.75
+      ],
+      "world": [
+        -6.300000000000001,
+        3.0999999999999996
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М10",
+      "plan": [
+        6.45,
+        13.75
+      ],
+      "world": [
+        -4.1000000000000005,
+        3.0999999999999996
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М11",
+      "plan": [
+        10.55,
+        13.75
+      ],
+      "world": [
+        0.0,
+        3.0999999999999996
+      ],
+      "seats": 4
+    },
+    {
+      "id": "М12",
+      "plan": [
+        13.38,
+        13.75
+      ],
+      "world": [
+        2.83,
+        3.0999999999999996
+      ],
+      "seats": 4
+    },
+    {
+      "id": "Т01",
+      "plan": [
+        2.4,
+        18.25
+      ],
+      "world": [
+        -8.15,
+        7.6
+      ],
+      "seats": 4
+    },
+    {
+      "id": "Т02",
+      "plan": [
+        5.8,
+        18.25
+      ],
+      "world": [
+        -4.750000000000001,
+        7.6
+      ],
+      "seats": 4
+    },
+    {
+      "id": "Т03",
+      "plan": [
+        4.15,
+        20.1
+      ],
+      "world": [
+        -6.4,
+        9.450000000000001
+      ],
+      "seats": 4
+    },
+    {
+      "id": "Т04",
+      "plan": [
+        11.75,
+        18.25
+      ],
+      "world": [
+        1.1999999999999993,
+        7.6
+      ],
+      "seats": 4
+    },
+    {
+      "id": "Т05",
+      "plan": [
+        15.2,
+        18.25
+      ],
+      "world": [
+        4.649999999999999,
+        7.6
+      ],
+      "seats": 4
+    },
+    {
+      "id": "Т06",
+      "plan": [
+        13.5,
+        20.1
+      ],
+      "world": [
+        2.9499999999999993,
+        9.450000000000001
+      ],
+      "seats": 4
+    },
+    {
+      "id": "V01",
+      "plan": [
+        20.35,
+        11.1
+      ],
+      "world": [
+        9.8,
+        0.4499999999999993
+      ],
+      "seats": 6,
+      "dimensions": [
+        2.05,
+        0.9
+      ]
+    },
+    {
+      "id": "V02",
+      "plan": [
+        20.35,
+        14.1
+      ],
+      "world": [
+        9.8,
+        3.4499999999999993
+      ],
+      "seats": 6,
+      "dimensions": [
+        2.05,
+        0.9
+      ]
+    }
+  ],
+  "selected": "М07",
+  "source": "blender/m07/panorama/interior-direction-v2/interior-direction-v2-terrace-foreground.blend",
+  "room": {
+    "hall": [
+      0,
+      5,
+      16,
+      16
+    ],
+    "foyer": [
+      4.4,
+      0,
+      16,
+      5
+    ],
+    "cloak": [
+      0,
+      2.25,
+      4.4,
+      5
+    ],
+    "wc": [
+      0,
+      0,
+      4.4,
+      2.25
+    ],
+    "vip": [
+      16,
+      9,
+      24,
+      16
+    ],
+    "kitchen": [
+      16,
+      3.25,
+      24,
+      9
+    ],
+    "wash": [
+      16,
+      0,
+      20.1,
+      3.25
+    ],
+    "staff": [
+      20.1,
+      0,
+      24,
+      3.25
+    ],
+    "terrace": [
+      0,
+      16,
+      18,
+      22
+    ]
+  },
+  "revision": "20261214-terrace-entry-2",
+  "zones": [
+    {
+      "id": "hall",
+      "label": "Основной зал",
+      "bounds": [
+        0,
+        5,
+        16,
+        16
+      ]
+    },
+    {
+      "id": "foyer",
+      "label": "Фойе · ожидание",
+      "bounds": [
+        4.4,
+        0,
+        16,
+        5
+      ]
+    },
+    {
+      "id": "cloak",
+      "label": "Гардероб",
+      "bounds": [
+        0,
+        2.25,
+        4.4,
+        5
+      ]
+    },
+    {
+      "id": "wc",
+      "label": "Санузлы",
+      "bounds": [
+        0,
+        0,
+        4.4,
+        2.25
+      ]
+    },
+    {
+      "id": "vip",
+      "label": "VIP-зал",
+      "bounds": [
+        16,
+        9,
+        24,
+        16
+      ]
+    },
+    {
+      "id": "kitchen",
+      "label": "Кухня · выдача",
+      "bounds": [
+        16,
+        3.25,
+        24,
+        9
+      ]
+    },
+    {
+      "id": "wash",
+      "label": "Мойка",
+      "bounds": [
+        16,
+        0,
+        20.1,
+        3.25
+      ]
+    },
+    {
+      "id": "staff",
+      "label": "Склад / персонал",
+      "bounds": [
+        20.1,
+        0,
+        24,
+        3.25
+      ]
+    },
+    {
+      "id": "terrace",
+      "label": "Терраса",
+      "bounds": [
+        0,
+        16,
+        18,
+        22
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "west",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        0,
+        16
+      ]
+    },
+    {
+      "id": "front left",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        6.85,
+        0
+      ]
+    },
+    {
+      "id": "front right",
+      "a": [
+        9.15,
+        0
+      ],
+      "b": [
+        23,
+        0
+      ]
+    },
+    {
+      "id": "front service return",
+      "a": [
+        23.9,
+        0
+      ],
+      "b": [
+        24,
+        0
+      ]
+    },
+    {
+      "id": "east",
+      "a": [
+        24,
+        0
+      ],
+      "b": [
+        24,
+        16
+      ]
+    },
+    {
+      "id": "vip north",
+      "a": [
+        16,
+        16
+      ],
+      "b": [
+        24,
+        16
+      ]
+    },
+    {
+      "id": "hall foyer left",
+      "a": [
+        0,
+        5
+      ],
+      "b": [
+        6.9,
+        5
+      ]
+    },
+    {
+      "id": "hall foyer right",
+      "a": [
+        9.1,
+        5
+      ],
+      "b": [
+        16,
+        5
+      ]
+    },
+    {
+      "id": "cloak wc",
+      "a": [
+        0,
+        2.25
+      ],
+      "b": [
+        4.4,
+        2.25
+      ]
+    },
+    {
+      "id": "cloak east upper",
+      "a": [
+        4.4,
+        3.75
+      ],
+      "b": [
+        4.4,
+        5
+      ]
+    },
+    {
+      "id": "cloak east middle",
+      "a": [
+        4.4,
+        1.55
+      ],
+      "b": [
+        4.4,
+        2.55
+      ]
+    },
+    {
+      "id": "wc east lower",
+      "a": [
+        4.4,
+        0
+      ],
+      "b": [
+        4.4,
+        0.4
+      ]
+    },
+    {
+      "id": "service hall lower",
+      "a": [
+        16,
+        0
+      ],
+      "b": [
+        16,
+        6.5
+      ]
+    },
+    {
+      "id": "service hall upper",
+      "a": [
+        16,
+        7.65
+      ],
+      "b": [
+        16,
+        9
+      ]
+    },
+    {
+      "id": "vip kitchen",
+      "a": [
+        16,
+        9
+      ],
+      "b": [
+        24,
+        9
+      ]
+    },
+    {
+      "id": "kitchen wash left",
+      "a": [
+        16,
+        3.25
+      ],
+      "b": [
+        17.4,
+        3.25
+      ]
+    },
+    {
+      "id": "kitchen wash right",
+      "a": [
+        18.7,
+        3.25
+      ],
+      "b": [
+        24,
+        3.25
+      ]
+    },
+    {
+      "id": "wash staff",
+      "a": [
+        20.1,
+        0
+      ],
+      "b": [
+        20.1,
+        2.0
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "id": "entry",
+      "label": "Главный вход",
+      "a": [
+        6.85,
+        0
+      ],
+      "b": [
+        9.15,
+        0
+      ],
+      "kind": "glass"
+    },
+    {
+      "id": "cloak",
+      "label": "Гардероб",
+      "a": [
+        4.4,
+        2.55
+      ],
+      "b": [
+        4.4,
+        3.75
+      ],
+      "kind": "wood",
+      "swing": "inward"
+    },
+    {
+      "id": "wc",
+      "label": "Санузлы",
+      "a": [
+        4.4,
+        0.4
+      ],
+      "b": [
+        4.4,
+        1.55
+      ],
+      "kind": "wood"
+    },
+    {
+      "id": "kitchen",
+      "label": "Кухня",
+      "a": [
+        16,
+        6.5
+      ],
+      "b": [
+        16,
+        7.65
+      ],
+      "kind": "steel"
+    },
+    {
+      "id": "service",
+      "label": "Служебный вход",
+      "a": [
+        23,
+        0
+      ],
+      "b": [
+        23.9,
+        0
+      ],
+      "kind": "steel"
+    },
+    {
+      "id": "vip",
+      "label": "VIP",
+      "a": [
+        16,
+        11.65
+      ],
+      "b": [
+        16,
+        12.95
+      ],
+      "kind": "glass"
+    }
+  ],
+  "sourcePlan": "references/layout.png",
+  "bar": {
+    "publicCounter": [
+      1.7,
+      7.05,
+      2.4,
+      12.95
+    ],
+    "backCounter": [
+      0.1,
+      7.15,
+      0.8,
+      12.85
+    ],
+    "workingAisleWidth": 0.9,
+    "stools": [
+      {
+        "id": 1,
+        "plan": [
+          2.7,
+          7.8
+        ],
+        "facing": "west"
+      },
+      {
+        "id": 2,
+        "plan": [
+          2.7,
+          8.9
+        ],
+        "facing": "west"
+      },
+      {
+        "id": 3,
+        "plan": [
+          2.7,
+          10
+        ],
+        "facing": "west"
+      },
+      {
+        "id": 4,
+        "plan": [
+          2.7,
+          11.1
+        ],
+        "facing": "west"
+      },
+      {
+        "id": 5,
+        "plan": [
+          2.7,
+          12.2
+        ],
+        "facing": "west"
+      }
+    ]
+  },
+  "plantingIslands": [
+    {
+      "id": "west",
+      "center": [
+        5.25,
+        15.05
+      ],
+      "size": [
+        2.25,
+        0.72
+      ]
+    },
+    {
+      "id": "east",
+      "center": [
+        12.35,
+        12.0
+      ],
+      "size": [
+        2.25,
+        0.72
+      ]
+    }
+  ],
+  "tableViews": {
+    "М07": "seat",
+    "V01": "vip-v01",
+    "V02": "vip-v02",
+    "Т01": "terrace-t01",
+    "Т02": "terrace-t02",
+    "Т03": "terrace-t03",
+    "Т04": "terrace-t04",
+    "Т05": "terrace-t05",
+    "Т06": "terrace-t06"
+  },
+  "vipDetails": {
+    "tableCentresPreserved": true,
+    "sofas": 2,
+    "chairCentresPreserved": true,
+    "tableDimensions": [
+      2.05,
+      0.9
+    ],
+    "clearEntryRoute": [
+      16.1,
+      11.72,
+      18.55,
+      12.88
+    ]
+  },
+  "terraceDetails": {
+    "planters": [
+      [
+        0.12,
+        21.45,
+        2.88,
+        21.98
+      ],
+      [
+        3.12,
+        21.45,
+        5.88,
+        21.98
+      ],
+      [
+        6.12,
+        21.45,
+        8.879999999999999,
+        21.98
+      ],
+      [
+        9.12,
+        21.45,
+        11.879999999999999,
+        21.98
+      ],
+      [
+        12.12,
+        21.45,
+        14.879999999999999,
+        21.98
+      ],
+      [
+        15.12,
+        21.45,
+        17.88,
+        21.98
+      ],
+      [
+        0.04,
+        16.45,
+        0.58,
+        21.4
+      ],
+      [
+        17.42,
+        16.45,
+        17.96,
+        21.4
+      ]
+    ],
+    "lights": [
+      [
+        1.5,
+        21.39
+      ],
+      [
+        4.5,
+        21.39
+      ],
+      [
+        7.5,
+        21.39
+      ],
+      [
+        10.5,
+        21.39
+      ],
+      [
+        13.5,
+        21.39
+      ],
+      [
+        16.5,
+        21.39
+      ]
+    ],
+    "treePlanters": [
+      [
+        0.88,
+        16.88
+      ],
+      [
+        17.08,
+        16.88
+      ]
+    ],
+    "floor": "stone",
+    "clearRoute": [
+      7.05,
+      16.15,
+      9.15,
+      21.1
+    ],
+    "outdoorChairs": 24,
+    "tableCentresPreserved": true,
+    "continuousLandscape": true
+  },
+  "tableIndex": [
+    null,
+    "М01",
+    "М02",
+    "М03",
+    "М04",
+    "М05",
+    "М06",
+    "М07",
+    "М08",
+    "М09",
+    "М10",
+    "М11",
+    "М12",
+    "Т01",
+    "Т02",
+    "Т03",
+    "Т04",
+    "Т05",
+    "Т06",
+    "V01",
+    "V02"
+  ],
+  "walkLinks": {
+    "terrace": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          8,
+          20.3
+        ],
+        "position": [
+          -2.5500000000000007,
+          9.65,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "terrace-t01": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          8,
+          16.4
+        ],
+        "position": [
+          -2.549999952316284,
+          5.75,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "terrace-t02": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          8,
+          15.6
+        ],
+        "position": [
+          -2.549999952316284,
+          4.949999809265137,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "terrace-t03": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          4.5,
+          16.6
+        ],
+        "position": [
+          -6.050000190734863,
+          5.949999809265137,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "terrace-t04": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          8,
+          16.4
+        ],
+        "position": [
+          -2.549999952316284,
+          5.75,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "terrace-t05": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          8,
+          16.4
+        ],
+        "position": [
+          -2.549999952316284,
+          5.75,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "terrace-t06": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          6.5,
+          16.6
+        ],
+        "position": [
+          -4.050000190734863,
+          5.949999809265137,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "aisle": [
+      {
+        "target": "terrace-door",
+        "plan": [
+          8,
+          16.4
+        ],
+        "position": [
+          -2.549999952316284,
+          5.75,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      },
+      {
+        "target": "vip",
+        "plan": [
+          9.1,
+          12.1
+        ],
+        "position": [
+          -1.4500000476837158,
+          1.4500000476837158,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      },
+      {
+        "target": "bar",
+        "plan": [
+          3.3,
+          8.95
+        ],
+        "position": [
+          -7.25,
+          -1.7000000476837158,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      },
+      {
+        "target": "entrance",
+        "plan": [
+          8.2,
+          3.9
+        ],
+        "position": [
+          -2.3499999046325684,
+          -6.75,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          8.95
+        ],
+        "position": [
+          -1.4500000476837158,
+          -1.7000000476837158,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "bar": [
+      {
+        "target": "aisle",
+        "plan": [
+          8.2,
+          6.25
+        ],
+        "position": [
+          -2.3499999046325684,
+          -4.400000095367432,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "entrance": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          8.95
+        ],
+        "position": [
+          -1.4500000476837158,
+          -1.7000000476837158,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      },
+      {
+        "target": "host",
+        "plan": [
+          8.2,
+          1.5
+        ],
+        "position": [
+          -2.3499999046325684,
+          -9.149999618530273,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "host": [
+      {
+        "target": "entrance",
+        "plan": [
+          8.2,
+          3.9
+        ],
+        "position": [
+          -2.3499999046325684,
+          -6.75,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "waiting": [
+      {
+        "target": "entrance",
+        "plan": [
+          8.2,
+          3.9
+        ],
+        "position": [
+          -2.3499999046325684,
+          -6.75,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "vip": [
+      {
+        "target": "aisle",
+        "plan": [
+          17.1,
+          10.1
+        ],
+        "position": [
+          6.550000190734863,
+          -0.550000011920929,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "vip-v01": [
+      {
+        "target": "vip",
+        "plan": [
+          17.1,
+          10.1
+        ],
+        "position": [
+          6.550000190734863,
+          -0.550000011920929,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "vip-v02": [
+      {
+        "target": "vip",
+        "plan": [
+          17.1,
+          12.3
+        ],
+        "position": [
+          6.550000190734863,
+          1.649999976158142,
+          0.03500000014901161
+        ],
+        "radius": 0.28
+      }
+    ],
+    "terrace-door": [
+      {
+        "target": "terrace",
+        "plan": [
+          12.35,
+          16.84
+        ],
+        "position": [
+          1.799999999999999,
+          6.1899999999999995,
+          0.035
+        ],
+        "radius": 0.28
+      },
+      {
+        "target": "aisle",
+        "plan": [
+          8.0,
+          15.3
+        ],
+        "position": [
+          -2.5500000000000007,
+          4.65,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ]
+  },
+  "homeLifeMask": "assets/terrace-life-mask-fe322fe186b39ad1.png",
+  "homeWind": {
+    "clean": "assets/terrace-clean-crop-c57fc2a9146c206f.png",
+    "mask": "assets/terrace-wind-crop-mask-0e6cef23145b6bbd.png",
+    "crop": [
+      0.12,
+      0.2,
+      0.38,
+      0.58
+    ]
+  }
+}

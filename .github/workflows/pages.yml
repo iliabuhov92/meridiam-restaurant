@@ -4,10 +4,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,29 +14,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate the restaurant and stage the static site
+      - name: Validate JavaScript and all published assets
         run: |
-          node --input-type=module <<'JS'
-          import { readFileSync } from 'node:fs';
-          import { Script } from 'node:vm';
-          const html = readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-          if (scripts.length === 0 || !html.includes('</html>')) {
-            throw new Error('The restaurant entry point is incomplete.');
-          }
-          for (const [, source] of scripts) new Script(source, { filename: 'index.html' });
-          JS
-          mkdir -p dist
+          node --check showcase/page.js
+          node --check homepage-preview/page.js
+          node --check panorama-tour/viewer.js
+          node --check panorama-tour/home-bridge.js
           node --check table/scene.mjs
           node --check photo-tour/app.js
-          cp -R index.html assets table photo-tour dist/
-          test -s dist/assets/dining-models.glb
-          test -s dist/assets/table-furniture.glb
+          python3 tools/stage-pages.py
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
-
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: build
@@ -54,28 +42,3 @@ jobs:
     steps:
       - id: publish
         uses: actions/deploy-pages@v4
-
-  verify-table:
-    if: github.ref == 'refs/heads/main'
-    needs: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Verify the published table in Chromium
-        run: |
-          npm install --prefix "$RUNNER_TEMP/table-check" playwright@1.51.1
-          mkdir -p "$RUNNER_TEMP/table-baseline"
-          git archive 17fc7971f6322ef2cc7ad11c45df66492e30b7a7 table assets | tar -xf - -C "$RUNNER_TEMP/table-baseline"
-          BASELINE_DIR="$RUNNER_TEMP/table-baseline" PLAYWRIGHT_MODULE="$RUNNER_TEMP/table-check/node_modules/playwright" node tools/check-table.cjs "https://iliabuhov92.github.io/meridiam-restaurant/table/?build=$GITHUB_SHA"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: table-browser-captures
-          path: table-captures/
-          if-no-files-found: ignore

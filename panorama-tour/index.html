@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171815">
+  <title>МЕРИДИАМ · Интерактивный тур</title>
+  <script>if(new URLSearchParams(location.search).get('embed')==='home'&&parent!==window)document.documentElement.classList.add('embedded-preview')</script>
+  <link rel="stylesheet" href="arrival.css?v=1583128cd467">
+  <link rel="stylesheet" href="style.css?v=898f1edec50b">
+  <link rel="stylesheet" href="interactions.css?v=4945ec7efe58">
+</head>
+<body data-ui-revision="20261214-terrace-entry-2">
+  <canvas id="view" aria-label="Панорама ресторана. Используйте стрелки для осмотра." tabindex="0"></canvas>
+  <header><a href="../" aria-label="Меридиам — на главную">МЕРИДИАМ</a><span>Вечер в МЕРИДИАМ</span></header>
+  <button id="table-hotspot" hidden aria-label="Выбрать стол М07">М07 <span>4 гостя</span></button>
+  <nav id="terrace-tables" aria-label="Столы террасы"></nav>
+  <nav id="walk-links" aria-label="Переходы по ресторану"></nav>
+  <div id="status" role="status">Загрузка панорамы…</div>
+  <footer class="tour-controls">
+    <p id="point">М07 · Из прохода</p><p class="hint">Осмотритесь · выберите стол или круг на полу</p>
+
+    <label class="view-picker"><span class="sr-only">Точка обзора</span><select id="viewpoint" aria-label="Точка обзора"></select></label>
+    <nav class="action-nav" aria-label="План, меню и бронирование">
+      <button id="plan"><span data-icon="plan"></span>План зала</button>
+      <button id="menu" class="menu-trigger"><span data-icon="cutlery"></span>Меню<span id="menu-count" hidden>0</span></button>
+      <button id="book"><span data-icon="calendar"></span>Бронирование</button>
+    </nav>
+  </footer>
+
+  <dialog id="menu-panel" aria-labelledby="menu-title">
+    <div class="panel-heading"><div><p class="eyebrow">MERIDIAM RESTAURANT</p><h1 id="menu-title">Меню</h1></div><div class="panel-tools"><a class="icon-button pdf-link" href="menu.pdf?v=e05b8eafc83e" download="Меню-Меридиам.pdf" aria-label="Скачать меню в PDF"><span data-icon="download"></span><span>PDF</span></a><button class="icon-button" id="search-toggle" aria-label="Поиск по меню" aria-expanded="false"><span data-icon="search"></span></button><button class="icon-button" id="close-menu" aria-label="Закрыть меню"><span data-icon="close"></span></button></div></div>
+    <div id="menu-search-wrap" hidden><label class="search-box"><span data-icon="search"></span><input id="menu-search" type="search" placeholder="Название блюда или ингредиент" aria-label="Поиск блюда"></label></div>
+    <div class="menu-body"><nav id="menu-categories" aria-label="Категории меню"></nav><section class="menu-results" aria-label="Блюда"><div class="menu-list-heading"><span id="menu-section">Все блюда</span><span id="menu-result-count"></span></div><div id="menu-dishes"></div></section></div>
+    <div class="menu-bottom"><div><span class="eyebrow">ВАШ ПРЕДЗАКАЗ</span><p id="menu-total" aria-live="polite">0 ₽</p><span id="order-caption">Добавьте блюда к вашему вечеру</span></div><button id="menu-reserve" class="primary-button">К бронированию<span data-icon="arrow"></span></button></div>
+    <p class="menu-note">Иллюстрации подачи · демонстрационное меню</p>
+  </dialog>
+
+  <dialog id="details" aria-labelledby="reservation-title">
+    <button id="close" class="icon-button dialog-close" aria-label="Закрыть бронирование"><span data-icon="close"></span></button><p class="eyebrow">ВАШ ВЕЧЕР В МЕРИДИАМ</p><h2 id="reservation-title">Стол М07</h2><p class="muted" id="reservation-location">Основной зал · до 4 гостей</p>
+    <form id="reservation"><div class="reservation-fields"><label>Дата<input type="date" id="date" required></label><label>Время<select id="time"><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option></select></label><label>Гостей<select id="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
+      <div class="order-heading"><h3>Предзаказ</h3><button id="edit-menu" type="button">Выбрать блюда<span data-icon="arrow"></span></button></div><div id="dishes"></div><p id="total"></p><p id="availability" role="status"></p><button id="confirm" class="primary-button">Подтвердить тестовую бронь</button>
+    </form><p id="receipt" role="status"></p><p class="menu-note">Бронирование демонстрационное. Заявка не отправляется в ресторан.</p>
+  </dialog>
+
+  <dialog id="floorplan" aria-labelledby="plan-title">
+    <div class="panel-heading"><div><p class="eyebrow">MERIDIAM · ПРОСТРАНСТВО РЕСТОРАНА</p><h2 id="plan-title">Выберите свой уголок</h2></div><button id="close-plan" class="icon-button" aria-label="Закрыть план"><span data-icon="close"></span></button></div>
+    <div class="plan-layout"><section class="plan-main" aria-label="План ресторана"><nav id="plan-zones" aria-label="Зоны на плане"><button data-zone="all" aria-pressed="true">Весь ресторан</button><button data-zone="hall" aria-pressed="false">Основной зал</button><button data-zone="vip" aria-pressed="false">VIP-зал</button><button data-zone="terrace" aria-pressed="false">Терраса</button></nav><div class="map-scroll"><svg id="map" viewBox="-1.1 -1.1 26.2 24.7" role="group" aria-label="План ресторана. Выберите стол, чтобы узнать о нём больше."></svg></div><div class="plan-map-footer"><div class="plan-key"><span><i class="legend-table"></i>Выбранный стол</span><span><i class="legend-you"></i>Вы здесь</span></div><button id="map-zoom" aria-pressed="false" aria-label="Увеличить план"><span data-icon="zoom"></span></button></div></section>
+    <aside class="plan-aside"><div class="plan-summary"><span class="eyebrow">ПРОСТРАНСТВО ДЛЯ ВАШЕГО ВЕЧЕРА</span><div class="plan-stats"><p><strong>20</strong>столов</p><p><strong>3</strong>гостевые зоны</p></div></div><div class="selected-table-card"><span class="eyebrow">ВЫБРАННЫЙ СТОЛ</span><h3 id="map-table-name">М07</h3><p id="map-table-zone">Основной зал</p><p id="map-table-seats"><span data-icon="guests"></span>До 4 гостей</p><button id="map-seat" class="primary-button">Посмотреть с места<span data-icon="arrow"></span></button><button id="map-book" class="primary-button">Забронировать<span data-icon="calendar"></span></button><p id="map-table-note" class="muted">Обзор с места гостя</p></div><div class="map-location"><span data-icon="pin"></span><p id="map-position"></p></div><a class="source-plan" href="references/layout.png" target="_blank" rel="noopener">Размерная планировка<span data-icon="external"></span></a></aside></div>
+  </dialog>
+  <script type="module" src="viewer.js?v=3939732c5215"></script>
+</body>
+</html>
