@@ -17,6 +17,9 @@ jobs:
       - name: Validate JavaScript and all published assets
         run: |
           node --check showcase/page.js
+          node --check showcase/story.js
+          node --check showcase/story-model.mjs
+          node showcase/qa/story-model.test.mjs
           node --check homepage-preview/page.js
           node --check panorama-tour/viewer.js
           node --check panorama-tour/home-bridge.js

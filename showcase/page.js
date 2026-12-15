@@ -1,15 +1,17 @@
 import {createFloorplan} from '../panorama-tour/floorplan.js?v=d44e4bb7abfc';
 /* Preview page: shared panorama entry, independent menu and local demo reservations. */
 const $=s=>document.querySelector(s);
-history.scrollRestoration='manual';
+history.scrollRestoration='auto';
 const frame=$('#tour-frame'),page=$('#page'),hero=$('.hero'),motion=$('#motion'),back=$('#tour-return');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=reduced.matches,visibleHero=true,visibleInvite=false,ready=false,failed=false,mode='home',entry=0,lastTrigger=null,savedScroll=0,pendingTimer=0;
+let frameStarted=false;
+function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
 const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view),location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
- document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Приостановить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
+ document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
  post('motion',{paused:paused||reduced.matches||document.hidden||(!visibleHero&&!visibleInvite&&mode==='home')});
 }
 new IntersectionObserver(([e])=>{visibleHero=e.isIntersecting;syncMotion()},{threshold:.05}).observe(hero);
@@ -26,11 +28,14 @@ function begin(view,push=true){
 }
 async function openTour(view,trigger,push=true){
  if(mode!=='home')return;
+ startFrame();
  window.dispatchEvent(new Event('meridiam:stop-scroll'));
  lastTrigger=trigger||$('[data-tour]');savedScroll=scrollY;
  if(failed){location.assign(tourURL(view));return}
  const token=++entry;mode='waiting';lastTrigger.setAttribute('aria-busy','true');
- const start=performance.now();while(!ready&&!failed&&performance.now()-start<5000){await new Promise(r=>setTimeout(r,80));if(token!==entry)return}
+ if(!ready)$('#tour-loading').showModal();
+ const start=performance.now();while(!ready&&!failed&&performance.now()-start<20000){await new Promise(r=>setTimeout(r,80));if(token!==entry)return}
+ $('#tour-loading').close();
  if(!ready){location.assign(tourURL(view));return}begin(view,push);
 }
 function returnHome(){
@@ -55,6 +60,10 @@ window.addEventListener('message',e=>{
 frame.addEventListener('load',()=>post('ping'));
 document.querySelectorAll('[data-tour]').forEach(a=>a.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();openTour(a.dataset.tour,a)}));
 back.addEventListener('click',goBack);
+function cancelTourLoad(){++entry;mode='home';lastTrigger?.removeAttribute('aria-busy');$('#tour-loading').close()}
+$('#cancel-tour-load').addEventListener('click',cancelTourLoad);
+$('#tour-loading').addEventListener('cancel',cancelTourLoad);
+for(const a of document.querySelectorAll('[data-tour]'))a.addEventListener('pointerenter',startFrame,{once:true});
 window.addEventListener('popstate',()=>{const view=new URLSearchParams(location.search).get('tour');if(view){if(mode==='home')openTour(view,null,false);else if(ready)begin(view,false)}else if(mode!=='home')returnHome()});
 window.addEventListener('pointermove',e=>{if(mode==='home'&&visibleHero&&!paused&&!reduced.matches&&matchMedia('(hover:hover)').matches)post('pointer',{x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5})},{passive:true});
 document.addEventListener('mouseleave',()=>post('pointer',{x:0,y:0}));
@@ -124,7 +133,7 @@ function openBooking(){
  window.dispatchEvent(new Event('meridiam:stop-scroll'));
  updateTables();bookingDialog.showModal();
 }
-document.querySelectorAll('[data-book]').forEach(b=>b.addEventListener('click',openBooking));
+document.querySelectorAll('[data-book]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.bookTable){zone.value='hall';guests.value='2';updateTables();table.value=b.dataset.bookTable}openBooking()}));
 bookingDialog.querySelector('.booking-close').addEventListener('click',()=>bookingDialog.close());
 let selectedPlanTable='М07';
 function setupPlan(scene){
@@ -161,83 +170,12 @@ $('#copy-request').addEventListener('click',async()=>{
  catch{$('#copy-status').textContent='Копирование недоступно. Используйте кнопку «Открыть письмо» или прямой контакт Меридиам.'}
 });
 
-// Wheel inertia only on desktop, using native document scroll coordinates.
-// Touch, keyboard, scrollbar dragging, nested controls and all dialogs stay native.
-const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
-let scrollTarget=scrollY,scrollCurrent=scrollY,scrollRAF=0,scrollLast=0;
-const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
-const maxScroll=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
-function stopScroll(){cancelAnimationFrame(scrollRAF);scrollRAF=0;scrollLast=0;scrollTarget=scrollCurrent=scrollY}
-function animateScroll(now){
- if(mode!=='home'||document.querySelector('dialog[open]')||reduced.matches||paused){stopScroll();return}
- const dt=scrollLast?Math.min(40,now-scrollLast):16.7;scrollLast=now;
- scrollTarget=clamp(scrollTarget,0,maxScroll());const difference=scrollTarget-scrollCurrent;
- if(Math.abs(difference)<.8){window.scrollTo({top:scrollTarget,behavior:'instant'});stopScroll();return}
- scrollCurrent+=difference*(1-Math.exp(-dt/95));
- window.scrollTo({top:scrollCurrent,behavior:'instant'});
- scrollRAF=requestAnimationFrame(animateScroll);
-}
-function scrollToward(y){scrollTarget=clamp(y,0,maxScroll());if(!scrollRAF){scrollCurrent=scrollY;scrollRAF=requestAnimationFrame(animateScroll)}}
-window.addEventListener('wheel',e=>{
- if(!finePointer.matches||innerWidth<=800||reduced.matches||paused||mode!=='home'||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||document.querySelector('dialog[open]'))return;
- if(e.target.closest('input,select,textarea,[contenteditable],iframe'))return;
- if(!e.deltaY)return;e.preventDefault();
- const delta=e.deltaY*(e.deltaMode===1?20:e.deltaMode===2?innerHeight:1);
- scrollToward((scrollRAF?scrollTarget:scrollY)+delta);
-},{passive:false});
-window.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' ','Tab'].includes(e.key))stopScroll()});
-window.addEventListener('pointerdown',stopScroll,{passive:true});
-window.addEventListener('touchstart',stopScroll,{passive:true});
-window.addEventListener('meridiam:stop-scroll',stopScroll);
-window.addEventListener('resize',stopScroll,{passive:true});
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
- if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
- const target=document.getElementById(a.hash.slice(1));if(!target)return;e.preventDefault();stopScroll();
- const y=target.getBoundingClientRect().top+scrollY-(target.id==='top'?0:26);
- if(reduced.matches||paused)window.scrollTo({top:y,behavior:'instant'});else scrollToward(y);
- history.replaceState(history.state,'',a.hash);
- if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
-}));
 
-// Scroll-driven scenes and restrained parallax, rendered only when needed.
-const journeySteps=[...document.querySelectorAll('[data-step]')],scenes=[...document.querySelectorAll('[data-scene]')],progress=[...document.querySelectorAll('.scene-progress span')];
-const root=document.documentElement,invite=$('#explore'),valueImages=[...document.querySelectorAll('.value-image')];
-const selectionDemos=[...document.querySelectorAll('.selection-demo')],selectionPhases=[...document.querySelectorAll('[data-selection-phase]')];
-const selectionStep=$('#table-story'),mobileSelection=$('.mobile-selection');
-const revealBetween=(p,start,end)=>{const t=clamp((p-start)/(end-start),0,1);return t*t*(3-2*t)};
+// The document owns scrolling. The presentation only reads its position.
+import {mountStory} from './story.js?v=3';
 for(const label of document.querySelectorAll('[data-demo-date]'))label.textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'}).format(new Date());
-document.querySelector('[data-try-selection]').addEventListener('click',()=>{
- selectedPlanTable='М07';$('#plan').click();
-});
-let paintRAF=0;
-function paintScroll(){
- paintRAF=0;const still=reduced.matches||paused,h=innerHeight;
- const heroProgress=clamp(scrollY/hero.offsetHeight,0,1);
- root.style.setProperty('--hero-y',still?'0px':`${heroProgress*75}px`);
- root.style.setProperty('--hero-opacity',still?1:1-heroProgress*.85);
- root.style.setProperty('--hero-scale',still||mode!=='home'?1:1+heroProgress*.025);
- let active=0;
- journeySteps.forEach((step,i)=>{const r=step.getBoundingClientRect();if(r.top<h*.63)active=i;progress[i].style.setProperty('--step-progress',clamp((h*.72-r.top)/Math.max(1,r.height),0,1))});
- scenes.forEach((scene,i)=>scene.classList.toggle('active',i===active));
- const sr=(innerWidth<=800?mobileSelection:selectionStep).getBoundingClientRect();
- const selectionProgress=still?1:innerWidth<=800?clamp((h*.85-sr.top)/(h*.65),0,1):clamp((h*.65-sr.top)/(sr.height*.9),0,1);
- const card=revealBetween(selectionProgress,.16,.38),day=revealBetween(selectionProgress,.48,.72);
- const phase=day>.3?2:card>.3?1:0;
- for(const demo of selectionDemos){demo.style.setProperty('--card-show',card);demo.style.setProperty('--date-show',day);demo.style.setProperty('--spot-scale',still?1:1.12-selectionProgress*.12);demo.dataset.phase=String(phase)}
- selectionPhases.forEach((el,i)=>el.classList.toggle('is-current',i===phase));
- const jr=$('.journey-layout').getBoundingClientRect();root.style.setProperty('--scene-scale',still?1:1.025+clamp((h-jr.top)/(h+jr.height),0,1)*.045);
- for(const image of valueImages){const r=image.getBoundingClientRect();if(r.bottom>0&&r.top<h)image.style.setProperty('--image-y',still?'0px':`${-clamp((h-r.top)/(h+r.height),0,1)*r.height*.12}px`)}
- const ir=invite.getBoundingClientRect();const expansion=clamp((h-ir.top)/(h*.7),0,1);root.style.setProperty('--invite-inset',still?'0%':`${5*(1-expansion)}%`);
-}
-function schedulePaint(){if(!paintRAF)paintRAF=requestAnimationFrame(paintScroll)}
-const revealObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('revealed');revealObserver.unobserve(e.target)}},{threshold:.08});
-for(const el of document.querySelectorAll('[data-reveal]'))revealObserver.observe(el);
-function updateMotionMode(){
- root.classList.toggle('motion-enabled',!reduced.matches&&!paused);
- stopScroll();schedulePaint();
-}
-window.addEventListener('scroll',schedulePaint,{passive:true});
-window.addEventListener('resize',schedulePaint,{passive:true});
-window.addEventListener('meridiam:motion-change',updateMotionMode);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScroll()});
-updateMotionMode();
+document.querySelector('[data-try-selection]').addEventListener('click',()=>{selectedPlanTable='М07';$('#plan').click()});
+mountStory({isStatic:()=>reduced.matches||paused});
+
+const initialTour=new URLSearchParams(location.search).get('tour');
+if(initialTour)openTour(initialTour,null,false);
