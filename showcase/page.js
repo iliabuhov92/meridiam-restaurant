@@ -8,7 +8,7 @@ let paused=reduced.matches,visibleHero=true,visibleInvite=false,ready=false,fail
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
-const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=20261215-fast-1',location.href);
+const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=20261215-fast-2',location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});

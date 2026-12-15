@@ -146,8 +146,13 @@ function texture(img,nearest=false){
  for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,nearest?gl.NEAREST:gl.LINEAR);
  for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return t;
 }
-function decodeImage(url,priority='high'){
- return new Promise((resolve,reject)=>{const im=new Image();im.decoding='async';im.fetchPriority=priority;im.src=url;im.decode().then(()=>resolve(im),reject)});
+function decodeImage(url,priority='high',signal){
+ return new Promise((resolve,reject)=>{
+  const im=new Image();im.decoding='async';im.fetchPriority=priority;
+  const abort=()=>{im.src='';reject(new DOMException('Navigation changed','AbortError'))};
+  if(signal?.aborted){abort();return}signal?.addEventListener('abort',abort,{once:true});
+  im.src=url;im.decode().then(()=>resolve(im),reject).finally(()=>signal?.removeEventListener('abort',abort));
+ });
 }
 async function load(name,priority='high'){
  const v=scene.views[name],key=v.image+'|'+v.picking;
@@ -174,12 +179,13 @@ function trimCache(){
  }
  canvas.dataset.cachedViews=loaded.size;
 }
-let prepareTimer=0;
+let prepareTimer=0,detailController=null;
 async function improveDetail(name,entry){
  if(entry.full||entry.upgrading||loaded.get(entry.key)!==entry)return;
  entry.upgrading=true;
  try{
-  const im=await decodeImage(scene.views[name].image,'low');
+  detailController=new AbortController();
+  const im=await decodeImage(scene.views[name].image,'low',detailController.signal);
   if(loaded.get(entry.key)!==entry)return;
   const old=entry.texture;entry.texture=texture(im);entry.full=true;gl.deleteTexture(old);
   if(active===entry){canvas.dataset.detail='full';draw()}
@@ -190,16 +196,18 @@ function prepareNearby(name,token){
  clearTimeout(prepareTimer);
  prepareTimer=setTimeout(()=>{
   if(token!==request||name!==current)return;
-  improveDetail(name,active);
+  const entry=active;
   const targets=[...new Set((scene.walkLinks?.[name]||[]).map(l=>l.target))];
   (async()=>{for(const target of targets){
    if(token!==request||document.hidden)break;
-   try{await load(target,'low');trimCache()}catch{/* Navigation itself retries a failed warm-up. */}
-  }})();
+   try{await load(target,'high');trimCache()}catch{/* Navigation itself retries a failed warm-up. */}
+  }
+  if(token===request&&name===current)improveDetail(name,entry);
+  })();
  },180);
 }
 async function show(name,{immediate=false}={}){
- if(!gl||!scene.views[name])return;const token=++request,requestedAt=performance.now();clearTimeout(prepareTimer);canvas.dataset.ready='false';canvas.dataset.requestedView=name;status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…';
+ if(!gl||!scene.views[name])return;const token=++request,requestedAt=performance.now();clearTimeout(prepareTimer);detailController?.abort();canvas.dataset.ready='false';canvas.dataset.requestedView=name;status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…';
  try{
   const next=await load(name);if(token!==request){trimCache();return}
   previous=active;oldAngles=[yaw,pitch];active=next;current=name;canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);selectBooking(preferredTable());
