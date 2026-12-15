@@ -1,7 +1,7 @@
-import {END,clamp,frameAt} from './story-model.mjs?v=3';
+import {END,clamp,frameAt} from './story-model.mjs?v=4';
 export function mountStory({isStatic}){
  const root=document.documentElement,runway=document.querySelector('#presentation'),stage=runway.querySelector('.story-stage');
- const chapters=[...runway.querySelectorAll('[data-chapter]')],anchors=[...runway.querySelectorAll('[data-stop]')];
+ const chapters=[...runway.querySelectorAll('.presentation-copy')],anchors=[...runway.querySelectorAll('[data-stop]')];
  const nav=[...runway.querySelectorAll('[data-nav]')],art=Object.fromEntries([...runway.querySelectorAll('[data-art]')].map(e=>[e.dataset.art,e]));
  const hall=runway.querySelector('.story-hall'),shade=runway.querySelector('.room-shade'),pin=runway.querySelector('.story-pin');
  const fields=[...runway.querySelectorAll('.story-fields,.reservation-menu,.reservation-note')],dishLabel=runway.querySelector('.dish-label'),map=runway.querySelector('.browser-table');
@@ -17,15 +17,19 @@ export function mountStory({isStatic}){
   distance=Math.max(1,runway.offsetHeight-height);
   anchors.forEach((a,i)=>a.style.top=`${stops[i]/END*distance}px`);
  }
- function rect(el,v){
-  const [x,y,w,h]=v;el.style.transform=`translate3d(${x*width/100}px,${y*height/100}px,0)`;
+ function rect(el,v,inset=1){
+  let [x,y,w,h]=v;
+  if(mobile){
+   const scale=Math.max(.4,(height*.48-80)/(height*.5));
+   y+=(80/height*100+y*scale-y)*inset;h*=1+(scale-1)*inset;
+  }el.style.transform=`translate3d(${x*width/100}px,${y*height/100}px,0)`;
   el.style.width=`${w*width/100}px`;el.style.height=`${h*height/100}px`;
  }
  function opacity(el,n){el.style.opacity=n.toFixed(4)}
  function paint(){
   raf=0;if(staticMode)return;
   const state=frameAt((window.scrollY-start)/distance*END,mobile);
-  for(const key of ['room','reservation','dish','browser','build']){rect(art[key],state[key]);opacity(art[key],state[key+'Opacity'])}
+  for(const key of ['room','reservation','dish','browser','build']){rect(art[key],state[key],key==='room'?state.hall:1);opacity(art[key],state[key+'Opacity'])}
   art.room.style.borderRadius=`${state.hall*24}px ${state.hall*4}px ${state.hall*40}px ${state.hall*4}px`;
   opacity(hall,state.hall);opacity(shade,state.shade);opacity(pin,state.pin);fields.forEach(e=>opacity(e,state.fields));opacity(dishLabel,state.dishLabel);opacity(map,state.map);
   art.build.style.setProperty('--build-progress',state.buildProgress);

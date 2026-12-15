@@ -8,7 +8,7 @@ let paused=reduced.matches,visibleHero=true,visibleInvite=false,ready=false,fail
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
-const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view),location.href);
+const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=20261215-fast-1',location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
@@ -172,10 +172,15 @@ $('#copy-request').addEventListener('click',async()=>{
 
 
 // The document owns scrolling. The presentation only reads its position.
-import {mountStory} from './story.js?v=3';
+import {mountStory} from './story.js?v=4';
 for(const label of document.querySelectorAll('[data-demo-date]'))label.textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'}).format(new Date());
 document.querySelector('[data-try-selection]').addEventListener('click',()=>{selectedPlanTable='М07';$('#plan').click()});
 mountStory({isStatic:()=>reduced.matches||paused});
 
 const initialTour=new URLSearchParams(location.search).get('tour');
 if(initialTour)openTour(initialTour,null,false);
+
+const contactPanel=$('#contact-panel');
+$('#contact-toggle').addEventListener('click',()=>contactPanel.showModal());
+contactPanel.querySelector('.close').addEventListener('click',()=>contactPanel.close());
+contactPanel.addEventListener('click',e=>{if(e.target!==contactPanel)return;const r=contactPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)contactPanel.close()});

@@ -1,7 +1,7 @@
 // Pure scroll-position model, shared by rendering and regression checks.
 export const END = 6.4;
 export const clamp = (v, lo=0, hi=1) => Math.min(hi, Math.max(lo, v));
-export const smooth = t => (t=clamp(t),t*t*(3-2*t));
+export const smooth = t => (t=clamp(t),t*t*t*(t*(t*6-15)+10));
 export function track(p, points){
  if(p<=points[0][0])return points[0][1];
  for(let i=1;i<points.length;i++)if(p<=points[i][0]){

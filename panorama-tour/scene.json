@@ -21,7 +21,9 @@
       "fov": 0.95,
       "portraitYaw": 2.08,
       "portraitPitch": -0.16,
-      "portraitFov": 1.18
+      "portraitFov": 1.18,
+      "preview": "assets/fast/88df96f260b8.jpg",
+      "pickingFast": "assets/fast/88df96f260b8-pick.png"
     },
     "terrace-t01": {
       "position": [
@@ -36,7 +38,9 @@
       "selectionTable": "Т01",
       "image": "assets/terrace-t01-48081522ac18e5a5.jpg",
       "mask": "assets/terrace-t01-ae2b6737b71ba669.png",
-      "picking": "assets/terrace-t01-tables-4ef4685791a47c6d.png"
+      "picking": "assets/terrace-t01-tables-4ef4685791a47c6d.png",
+      "preview": "assets/fast/48067475773f.jpg",
+      "pickingFast": "assets/fast/48067475773f-pick.png"
     },
     "terrace-t02": {
       "position": [
@@ -51,7 +55,9 @@
       "selectionTable": "Т02",
       "image": "assets/terrace-t02-cbb69b8da8fd3eb9.jpg",
       "mask": "assets/terrace-t02-02a8773533ef5be9.png",
-      "picking": "assets/terrace-t02-tables-f1844be43e81c2bc.png"
+      "picking": "assets/terrace-t02-tables-f1844be43e81c2bc.png",
+      "preview": "assets/fast/5a5365d33785.jpg",
+      "pickingFast": "assets/fast/5a5365d33785-pick.png"
     },
     "terrace-t03": {
       "position": [
@@ -66,7 +72,9 @@
       "selectionTable": "Т03",
       "image": "assets/terrace-t03-d059e646c94ce009.jpg",
       "mask": "assets/terrace-t03-4cc3d6ab26670fb4.png",
-      "picking": "assets/terrace-t03-tables-d66e453e392d2649.png"
+      "picking": "assets/terrace-t03-tables-d66e453e392d2649.png",
+      "preview": "assets/fast/d7a9d4bcbec6.jpg",
+      "pickingFast": "assets/fast/d7a9d4bcbec6-pick.png"
     },
     "terrace-t04": {
       "position": [
@@ -81,7 +89,9 @@
       "selectionTable": "Т04",
       "image": "assets/terrace-t04-288eea8d31ff7355.jpg",
       "mask": "assets/terrace-t04-cf0aa128e9b0956b.png",
-      "picking": "assets/terrace-t04-tables-9bf2beaf62acb157.png"
+      "picking": "assets/terrace-t04-tables-9bf2beaf62acb157.png",
+      "preview": "assets/fast/9dec77b36c41.jpg",
+      "pickingFast": "assets/fast/9dec77b36c41-pick.png"
     },
     "terrace-t05": {
       "position": [
@@ -96,7 +106,9 @@
       "selectionTable": "Т05",
       "image": "assets/terrace-t05-2bb7721121b789b9.jpg",
       "mask": "assets/terrace-t05-568e43d1904a5e63.png",
-      "picking": "assets/terrace-t05-tables-8a7330b5b14c68af.png"
+      "picking": "assets/terrace-t05-tables-8a7330b5b14c68af.png",
+      "preview": "assets/fast/883c33122821.jpg",
+      "pickingFast": "assets/fast/883c33122821-pick.png"
     },
     "terrace-t06": {
       "position": [
@@ -111,7 +123,9 @@
       "selectionTable": "Т06",
       "image": "assets/terrace-t06-feef6342b81b1328.jpg",
       "mask": "assets/terrace-t06-93b7648946cf58f3.png",
-      "picking": "assets/terrace-t06-tables-1e685560a4e04ad7.png"
+      "picking": "assets/terrace-t06-tables-1e685560a4e04ad7.png",
+      "preview": "assets/fast/45940e43f1cd.jpg",
+      "pickingFast": "assets/fast/45940e43f1cd-pick.png"
     },
     "aisle": {
       "position": [
@@ -125,7 +139,9 @@
       "selectionTable": "М07",
       "image": "assets/aisle-68efde8d38c75ea1.jpg",
       "mask": "assets/aisle-f72339d8b7daad8b.png",
-      "picking": "assets/aisle-tables-0924ed5956bdc160.png"
+      "picking": "assets/aisle-tables-0924ed5956bdc160.png",
+      "preview": "assets/fast/246988a2a76d.jpg",
+      "pickingFast": "assets/fast/246988a2a76d-pick.png"
     },
     "seat": {
       "position": [
@@ -140,7 +156,9 @@
       "selectionTable": "М07",
       "image": "assets/seat-fa59690913abb433.jpg",
       "mask": "assets/seat-3e3fee016619c97c.png",
-      "picking": "assets/seat-tables-03729f3231e08a4b.png"
+      "picking": "assets/seat-tables-03729f3231e08a4b.png",
+      "preview": "assets/fast/bf14178b3453.jpg",
+      "pickingFast": "assets/fast/bf14178b3453-pick.png"
     },
     "bar": {
       "position": [
@@ -154,7 +172,9 @@
       "selectionTable": "М07",
       "image": "assets/bar-6b3005d3ad2adcbb.jpg",
       "mask": "assets/bar-6eb282c6645fce2f.png",
-      "picking": "assets/bar-tables-b0df848aa4d10f51.png"
+      "picking": "assets/bar-tables-b0df848aa4d10f51.png",
+      "preview": "assets/fast/d6cf7e2c99b5.jpg",
+      "pickingFast": "assets/fast/d6cf7e2c99b5-pick.png"
     },
     "entrance": {
       "position": [
@@ -168,7 +188,9 @@
       "selectionTable": "М07",
       "image": "assets/entrance-51977fff9165f3e5.jpg",
       "mask": "assets/entrance-9ac66eef7e11bb88.png",
-      "picking": "assets/entrance-tables-2f01ba2bc97af1a2.png"
+      "picking": "assets/entrance-tables-2f01ba2bc97af1a2.png",
+      "preview": "assets/fast/3e5acbb03862.jpg",
+      "pickingFast": "assets/fast/3e5acbb03862-pick.png"
     },
     "host": {
       "position": [
@@ -182,7 +204,9 @@
       "selectionTable": "М07",
       "image": "assets/host-f7cb9c915f0e3c99.jpg",
       "mask": "assets/host-59e13220bf42828b.png",
-      "picking": "assets/host-tables-4a9ecd9c606d849d.png"
+      "picking": "assets/host-tables-4a9ecd9c606d849d.png",
+      "preview": "assets/fast/8c736bf48a25.jpg",
+      "pickingFast": "assets/fast/8c736bf48a25-pick.png"
     },
     "waiting": {
       "position": [
@@ -197,7 +221,9 @@
       "selectionTable": "М07",
       "image": "assets/waiting-f7cb9c915f0e3c99.jpg",
       "mask": "assets/host-59e13220bf42828b.png",
-      "picking": "assets/host-tables-4a9ecd9c606d849d.png"
+      "picking": "assets/host-tables-4a9ecd9c606d849d.png",
+      "preview": "assets/fast/73509541064d.jpg",
+      "pickingFast": "assets/fast/73509541064d-pick.png"
     },
     "vip": {
       "position": [
@@ -211,7 +237,9 @@
       "selectionTable": "V01",
       "image": "assets/vip-9648c4c3e473f809.jpg",
       "mask": "assets/vip-5a901944d5b9fde0.png",
-      "picking": "assets/vip-tables-64c7d0b5a38ce44e.png"
+      "picking": "assets/vip-tables-64c7d0b5a38ce44e.png",
+      "preview": "assets/fast/1b70308ce76c.jpg",
+      "pickingFast": "assets/fast/1b70308ce76c-pick.png"
     },
     "vip-v01": {
       "position": [
@@ -226,7 +254,9 @@
       "selectionTable": "V01",
       "image": "assets/vip-v01-51109daeaaab5eb0.jpg",
       "mask": "assets/vip-v01-e54403f6807d68e7.png",
-      "picking": "assets/vip-v01-tables-84bf5403a49a7d1d.png"
+      "picking": "assets/vip-v01-tables-84bf5403a49a7d1d.png",
+      "preview": "assets/fast/809d5fa0c7e2.jpg",
+      "pickingFast": "assets/fast/809d5fa0c7e2-pick.png"
     },
     "vip-v02": {
       "position": [
@@ -241,7 +271,9 @@
       "selectionTable": "V02",
       "image": "assets/vip-v02-8d4e81e673366db2.jpg",
       "mask": "assets/vip-v02-f9ac6f5826199b92.png",
-      "picking": "assets/vip-v02-tables-7f0748d2308329da.png"
+      "picking": "assets/vip-v02-tables-7f0748d2308329da.png",
+      "preview": "assets/fast/b28d03e116c2.jpg",
+      "pickingFast": "assets/fast/b28d03e116c2-pick.png"
     },
     "terrace-door": {
       "position": [
@@ -257,7 +289,9 @@
       "image": "assets/terrace-8a739a5dce93ea46.jpg",
       "mask": "assets/terrace-55be7234042efde6.png",
       "picking": "assets/terrace-tables-fefe174170034c6b.png",
-      "fov": 1.1
+      "fov": 1.1,
+      "preview": "assets/fast/cfa94d9bd67b.jpg",
+      "pickingFast": "assets/fast/cfa94d9bd67b-pick.png"
     }
   },
   "tables": [
@@ -568,7 +602,7 @@
       22
     ]
   },
-  "revision": "20261214-terrace-entry-2",
+  "revision": "20261215-fast-navigation-1",
   "zones": [
     {
       "id": "hall",
