@@ -46,3 +46,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .presentation-copy:not(.story-intro) .chapter-actions{margin-top:10px}
  .presentation-copy:not(.story-intro) .chapter-note{display:none}
 }
+
+/* Keep the tour entry in the fixed header, alongside the studio signature. */
+.site-header .persistent-entry{white-space:nowrap}
+@media(max-width:800px){
+ .site-header{padding:16px 4%;gap:8px}
+ .site-header .brand>span{font-size:14px;letter-spacing:.16em}
+ .site-header .brand small{font-size:4px;letter-spacing:.1em}
+ .site-header .brand small:before,.site-header .brand small:after{width:5px}
+ .site-header>.persistent-entry{display:flex;margin-left:auto;font-size:10px;padding:10px;gap:8px;min-height:38px}
+ .site-header .motion{margin-left:0;flex-basis:30px;width:30px;height:30px}
+}

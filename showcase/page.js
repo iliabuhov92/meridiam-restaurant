@@ -180,7 +180,3 @@ mountStory({isStatic:()=>reduced.matches||paused});
 const initialTour=new URLSearchParams(location.search).get('tour');
 if(initialTour)openTour(initialTour,null,false);
 
-const contactPanel=$('#contact-panel');
-$('#contact-toggle').addEventListener('click',()=>contactPanel.showModal());
-contactPanel.querySelector('.close').addEventListener('click',()=>contactPanel.close());
-contactPanel.addEventListener('click',e=>{if(e.target!==contactPanel)return;const r=contactPanel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)contactPanel.close()});
