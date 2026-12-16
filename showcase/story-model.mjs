@@ -64,3 +64,10 @@ export function workFrameAt(raw){
   progress:clamp(local/3.76)
  };
 }
+
+// Mobile: hold each complete scene, then blend into its neighbour using native scroll.
+export function mobileFrameAt(raw){
+ const p=clamp(raw,0,END)/END*9,from=Math.min(8,Math.floor(p));
+ const t=from===8?0:clamp((p-from-.68)/.32),mix=smooth(t),to=Math.min(8,from+1);
+ return {from,to,t,mix,active:mix<.5?from:to,feature:clamp(Math.floor((p-7)/.68*4),0,3)};
+}

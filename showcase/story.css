@@ -104,3 +104,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .story-ready:not(.story-mobile) .presentation-copy[data-chapter="5"] .chapter-note{font-size:10px;line-height:1.5}
 .story-mobile .work-visual{left:50%;transform:translateX(-50%)}
 @media(max-height:650px) and (min-width:801px){.story-ready:not(.story-mobile) .presentation-copy[data-chapter="5"]{top:20%}.story-ready:not(.story-mobile) .presentation-copy[data-chapter="5"] h2{font-size:36px}.story-ready:not(.story-mobile) .presentation-copy[data-chapter="5"] .chapter-description{font-size:12px;margin-top:18px}.story-ready:not(.story-mobile) .presentation-copy[data-chapter="5"] .chapter-note{margin-top:12px}.story-ready:not(.story-mobile) .presentation-copy[data-chapter="5"] .text-link{margin-top:15px}}
+
+/* Mobile artwork overlaps; copy hands off separately to prevent doubled headings. */
+.mobile-backdrop{display:none}
+.story-mobile .story-stage{background:#151c17}
+.story-mobile .mobile-backdrop{display:block;position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#101910bb,#10191040),url('assets/hero-800.jpg') 63% center/cover}
+.mobile-work-copy[hidden]{display:none!important}
+.story-mobile .presentation-copy{transition:none!important}

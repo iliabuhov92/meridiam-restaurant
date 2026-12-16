@@ -51,3 +51,18 @@ assert.deepEqual([0,.2,.4,.6].map(x=>workFrameAt(7+x).feature),[0,1,2,3],'All fo
 const forward=Array.from({length:401},(_,i)=>workFrameAt(5+i/100));
 for(let i=400;i>=0;i--)assert.deepEqual(workFrameAt(5+i/100),forward[i],'Work animation reverses exactly');
 console.log('PASS: four work plateaus, overlapping transitions, four feature demonstrations, reversible sequence.');
+
+const {mobileFrameAt}=await import('../story-model.mjs');
+for(let scene=0;scene<9;scene++){
+ const a=mobileFrameAt((scene+.1)/9*END),b=mobileFrameAt((scene+.6)/9*END);
+ assert.equal(a.active,scene);assert.equal(b.active,scene);
+ assert.equal(a.mix,0);assert.equal(b.mix,0,'Each mobile scene has a full reading plateau');
+ if(scene<8){const mid=mobileFrameAt((scene+.84)/9*END);assert(mid.mix>.49&&mid.mix<.51,'Mobile artwork overlaps at the midpoint');}
+}
+const mobileFrames=Array.from({length:901},(_,i)=>mobileFrameAt(i/100));
+for(let i=900;i>=0;i--)assert.deepEqual(mobileFrameAt(i/100),mobileFrames[i],'Mobile blends are position-driven and exactly reversible');
+for(let scene=1;scene<9;scene++){
+ const before=mobileFrameAt(scene-.00001),after=mobileFrameAt(scene+.00001);
+ assert(before.mix>.999&&after.mix===0&&before.active===after.active,'No visual reset across a mobile scene boundary');
+}
+console.log('PASS: mobile reading plateaus, overlapping artwork, continuous boundaries and exact reverse playback.');

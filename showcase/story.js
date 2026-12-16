@@ -1,4 +1,4 @@
-import {END,clamp,frameAt,mobileSceneAt,workFrameAt} from './story-model.mjs?v=9';
+import {END,clamp,frameAt,mobileFrameAt,workFrameAt} from './story-model.mjs?v=10';
 export function mountStory({isStatic}){
  const root=document.documentElement,runway=document.querySelector('#presentation'),stage=runway.querySelector('.story-stage');
  const chapters=[...runway.querySelectorAll('.presentation-copy')],anchors=[...runway.querySelectorAll('[data-stop]')];
@@ -13,21 +13,17 @@ export function mountStory({isStatic}){
  const mobileVisual=runway.querySelector('.mobile-visual'),artboard=runway.querySelector('.mobile-artboard'),workNav=runway.querySelector('.mobile-work-nav');
  const workVisual=runway.querySelector('.work-visual'),workBoard=runway.querySelector('.work-artboard'),workPanels=[...runway.querySelectorAll('[data-work-panel]')],featureCards=[...runway.querySelectorAll('[data-feature]')],featureDots=[...runway.querySelectorAll('.feature-progress i')];
  let lastWorkStep=-1,lastFeature=-1,lastWorkFrame='';
- let lastScene=-1,mobileAnimations=[],layoutDirty=true,layoutPasses=0,lastDesktopProgress=-1;
- function stopMobileMotion(){mobileAnimations.forEach(a=>a.cancel());mobileAnimations=[]}
- function enterMobileScene(direction){
-  stopMobileMotion();
-  if(isStatic()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  for(const [el,distance,duration,delay] of [[lastScene>=5?workVisual:mobileVisual,32,480,0],[chapters[active],24,440,50]]){
-   if(el.hidden)continue;
-   const animation=el.animate([
-    {opacity:0,translate:`0 ${distance*direction}px`},
-    {opacity:1,translate:'0 0'}
-   ],{duration,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
-   mobileAnimations.push(animation);
-   animation.onfinish=()=>{animation.cancel();mobileAnimations=mobileAnimations.filter(a=>a!==animation)};
-  }
+ const mobileCopies=[...chapters];
+ for(let i=1;i<4;i++){
+  const copy=chapters[5].cloneNode(true);copy.classList.add('mobile-work-copy');copy.hidden=true;
+  copy.removeAttribute('id');copy.removeAttribute('aria-labelledby');
+  copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  copy.querySelector('h2').innerHTML=processCopy[i][0];copy.querySelector('.chapter-description').textContent=processCopy[i][1];
+  chapters[5].parentElement.append(copy);mobileCopies.push(copy);
  }
+ const mobilePanels=[...artboard.querySelectorAll('[data-mobile-scene]')];
+ const backdrop=document.createElement('div');backdrop.className='mobile-backdrop';backdrop.setAttribute('aria-hidden','true');stage.prepend(backdrop);
+ let lastScene=-1,layoutDirty=true,layoutPasses=0,lastDesktopProgress=-1,lastMobileFrame='',mobileLayouts=[];
 
  const stops=[0,1.2,2.25,3.3,4.4,5.25];
  const ids=['top','possibilities','evening','cuisine','scope','process'];
@@ -104,47 +100,69 @@ export function mountStory({isStatic}){
   desktopWork(bounded,work);
   runway.dataset.chapter=String(active);runway.dataset.progress=state.p.toFixed(4);
  }
- function paintMobile(raw){
-  const state=mobileSceneAt(raw),scene=state.scene;
-  if(scene===7)featureAt(clamp(Math.floor((raw/END*9-7)*4),0,3));
-  if(scene===lastScene&&!layoutDirty)return;
-  const previousScene=lastScene;
-  if(lastScene!==scene){
-   stopMobileMotion();
-   lastScene=scene;active=state.chapter;
-   root.dataset.mobileScene=String(scene);
-   runway.dataset.chapter=String(active);runway.dataset.mobileScene=String(scene);
-   chapters.forEach((e,i)=>{e.inert=i!==active;e.classList.toggle('is-current',i===active);e.setAttribute('aria-hidden',String(i!==active));e.style.opacity=i===active?'1':'0';e.style.transform='none'});
-   nav.forEach((e,i)=>i===active?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
-   mobileVisual.hidden=scene===0||scene>=5;workVisual.hidden=scene<5;workNav.hidden=scene<5;
-   artboard.querySelectorAll('[data-mobile-scene]').forEach(e=>e.hidden=Number(e.dataset.mobileScene)!==scene);
-   [...workNav.children].forEach((e,i)=>i===state.process?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
-   if(scene>=5){
-    workStep(state.process);workVisual.style.opacity='1';workVisual.style.translate='none';workNav.style.opacity='1';
-    workPanels.forEach((e,i)=>{e.style.opacity=i===state.process?'1':'0';e.style.transform='none';e.style.visibility=i===state.process?'visible':'hidden'});
-   }
-  }
-  if(scene>0){
-   const copyHeight=chapters[active].offsetHeight,top=86,bottom=height-82;
-   const rail=scene>=5?30:0,available=Math.max(80,bottom-top-copyHeight-24-rail);
-   const isWork=scene>=5,boardWidth=isWork?640:360,boardHeight=isWork?450:270;
-   const scale=Math.min((width*.86)/boardWidth,available/boardHeight),artHeight=boardHeight*scale;
-   const visual=isWork?workVisual:mobileVisual;
-   visual.style.cssText=`top:${top}px;height:${artHeight}px;width:${boardWidth*scale}px`;
-   if(isWork)workBoard.style.setProperty('--work-scale',scale);else artboard.style.transform=`scale(${scale})`;
-   workNav.style.top=`${top+artHeight+8}px`;
-   chapters[active].style.top=`${top+artHeight+rail+20}px`;
-  }else chapters[0].style.removeProperty('top');
-  if(previousScene>=0&&previousScene!==scene)enterMobileScene(scene>previousScene?1:-1);
+ function measureMobile(){
+  const top=86,bottom=height-82;
+  // Read sizes once after resize/font changes, never during a scroll transition.
+  const sizes=mobileCopies.map(e=>e.offsetHeight),workHeight=Math.max(...sizes.slice(5));
+  mobileLayouts=mobileCopies.map((e,i)=>{
+   if(!i)return null;
+   const isWork=i>=5,rail=isWork?30:0,bw=isWork?640:360,bh=isWork?450:270;
+   const available=Math.max(80,bottom-top-(isWork?workHeight:sizes[i])-24-rail);
+   const scale=Math.min(width*.86/bw,available/bh),h=bh*scale;
+   return {scale,h,w:bw*scale,copyTop:top+h+rail+20};
+  });
+  mobileCopies.forEach((e,i)=>{if(i)e.style.top=`${mobileLayouts[i].copyTop}px`;else e.style.removeProperty('top')});
+  const w=mobileLayouts[5];workVisual.style.cssText=`top:${top}px;height:${w.h}px;width:${w.w}px`;
+  workBoard.style.setProperty('--work-scale',w.scale);workNav.style.top=`${top+w.h+8}px`;
   layoutDirty=false;runway.dataset.layoutPasses=String(++layoutPasses);
-  runway.dataset.progress=clamp(raw,0,END).toFixed(4);
  }
+ function paintMobile(raw){
+  const f=mobileFrameAt(raw),scene=f.active;
+  const signature=JSON.stringify(f);
+  if(signature===lastMobileFrame&&!layoutDirty)return;
+  if(layoutDirty)measureMobile();lastMobileFrame=signature;
+  const weights=mobileCopies.map((_,i)=>i===f.from?1-f.mix:i===f.to?f.mix:0);
+  if(scene!==lastScene){
+   lastScene=scene;active=Math.min(5,scene);
+   root.dataset.mobileScene=String(scene);runway.dataset.mobileScene=String(scene);runway.dataset.chapter=String(active);
+   mobileCopies.forEach((e,i)=>{e.inert=i!==scene;e.classList.toggle('is-current',i===scene);e.setAttribute('aria-hidden',String(i!==scene))});
+   nav.forEach((e,i)=>i===active?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+   [...workNav.children].forEach((e,i)=>i===scene-5?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+   runway.dataset.workStep=String(Math.max(0,scene-5));
+  }
+  mobileCopies.forEach((e,i)=>{
+   const incoming=i===f.to&&f.to!==f.from;
+   const alpha=i===f.from?1-smoothCopy(f.t/.46):incoming?smoothCopy((f.t-.54)/.46):0;
+   e.style.opacity=alpha;e.style.translate=`0 ${incoming?30*(1-f.mix):-22*f.mix}px`;
+  });
+  backdrop.style.opacity=weights[0];
+  const visualWeight=weights.slice(1,5).reduce((a,b)=>a+b,0),workWeight=weights.slice(5).reduce((a,b)=>a+b,0);
+  mobileVisual.hidden=visualWeight===0;workVisual.hidden=workWeight===0;workNav.hidden=workWeight===0;workNav.inert=scene<5;
+  if(visualWeight){
+   const relevant=[f.from,f.to].filter((i,j,a)=>i>0&&i<5&&a.indexOf(i)===j);
+   const blend=key=>relevant.reduce((sum,i)=>sum+mobileLayouts[i][key]*weights[i],0)/visualWeight;
+   mobileVisual.style.cssText=`top:86px;height:${blend('h')}px;width:${blend('w')}px;opacity:${visualWeight}`;
+   artboard.style.transform=`scale(${blend('scale')})`;
+  }
+  mobilePanels.forEach(e=>{
+   const i=Number(e.dataset.mobileScene),w=i<5?weights[i]:0;e.hidden=w===0;
+   if(w){e.style.opacity=w/visualWeight;e.style.transform=`translateY(${i===f.from?-20*f.mix:32*(1-f.mix)}px)`}
+  });
+  workVisual.style.opacity=workWeight;workVisual.style.translate='none';workNav.style.opacity=workWeight;
+  workPanels.forEach((e,i)=>{
+   const n=i+5,w=weights[n];e.style.opacity=workWeight?w/workWeight:0;e.style.visibility=w?'visible':'hidden';
+   e.style.transform=`translateY(${n===f.from?-20*f.mix:32*(1-f.mix)}px)`;
+  });
+  featureAt(f.feature);
+  runway.dataset.progress=clamp(raw,0,END).toFixed(4);runway.dataset.mobileBlend=f.mix.toFixed(4);
+ }
+ function smoothCopy(t){t=clamp(t);return t*t*(3-2*t)}
  function schedule(){if(!raf&&!staticMode)raf=requestAnimationFrame(paint)}
  function configure(){
-  stopMobileMotion();
   const previous=staticMode,current=Math.max(0,active);staticMode=isStatic()||matchMedia('(max-height:480px)').matches;
-  mobile=stage.clientWidth<=800;lastScene=-1;lastWorkStep=-1;lastFeature=-1;workVisual.hidden=true;workNav.hidden=true;root.classList.toggle('story-mobile',mobile&&!staticMode);
-  processTitle.innerHTML=originalProcess[0];processDescription.textContent=originalProcess[1];chapters.forEach(e=>e.style.removeProperty('top'));
+  mobile=stage.clientWidth<=800;lastScene=-1;lastMobileFrame='';lastWorkStep=-1;lastFeature=-1;workVisual.hidden=true;workNav.hidden=true;workNav.inert=false;root.classList.toggle('story-mobile',mobile&&!staticMode);
+  processTitle.innerHTML=mobile&&!staticMode?processCopy[0][0]:originalProcess[0];processDescription.textContent=mobile&&!staticMode?processCopy[0][1]:originalProcess[1];
+  mobileCopies.forEach((e,i)=>{e.style.removeProperty('top');e.style.removeProperty('translate');if(i>=6)e.hidden=!(mobile&&!staticMode)});
   root.classList.toggle('story-ready',!staticMode);root.classList.toggle('story-reading',staticMode);active=-1;
   // Native anchor targets live at scroll checkpoints in motion mode, and on real content in reading mode.
   anchors.forEach((e,i)=>{e.removeAttribute('id');chapters[i].removeAttribute('id');(staticMode?chapters[i]:e).id=ids[i]});
