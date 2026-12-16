@@ -25,3 +25,13 @@ for(const mobile of [false,true]){
  assert.equal(frameAt(END,mobile).buildProgress,1,'All four work stages are complete');
 }
 console.log('PASS: mobile/desktop bounds, continuous object positions, overlapping handoffs, reversible frames, releases.');
+
+const {mobileSceneAt}=await import('../story-model.mjs');
+for(let scene=0;scene<9;scene++){
+ const start=(scene+.01)/9*END,end=(scene+.99)/9*END;
+ assert.deepEqual(mobileSceneAt(start),mobileSceneAt(end),'A mobile scene stays complete throughout its scroll interval');
+ assert.equal(mobileSceneAt(start).scene,scene);
+ assert.deepEqual(mobileSceneAt(end),mobileSceneAt(start),'Reverse scroll restores the same held scene');
+}
+assert.deepEqual([5,6,7,8].map(i=>mobileSceneAt((i+.5)/9*END).process),[0,1,2,3]);
+console.log('PASS: nine complete mobile states and four distinct work stages.');

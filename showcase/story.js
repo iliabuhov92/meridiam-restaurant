@@ -1,4 +1,4 @@
-import {END,clamp,frameAt} from './story-model.mjs?v=4';
+import {END,clamp,frameAt,mobileSceneAt} from './story-model.mjs?v=6';
 export function mountStory({isStatic}){
  const root=document.documentElement,runway=document.querySelector('#presentation'),stage=runway.querySelector('.story-stage');
  const chapters=[...runway.querySelectorAll('.presentation-copy')],anchors=[...runway.querySelectorAll('[data-stop]')];
@@ -7,6 +7,11 @@ export function mountStory({isStatic}){
  const fields=[...runway.querySelectorAll('.story-fields,.reservation-menu,.reservation-note')],dishLabel=runway.querySelector('.dish-label'),map=runway.querySelector('.browser-table');
  const tags=[...runway.querySelectorAll('.browser-tags span')],build=[...runway.querySelectorAll('[data-build]')],caption=runway.querySelector('.story-caption');
  const names=['АТМОСФЕРА · МЕРИДИАМ','ВАШЕ МЕСТО · М07','ВАШ ВЕЧЕР · 19:00','МЕНЮ · ПРЕДВКУШЕНИЕ','ВАШ РЕСТОРАН · ВАШ САЙТ','МЕРИДИАМ · ОТ ИДЕИ ДО ЗАПУСКА'];
+ const processTitle=document.querySelector('#process-title'),processDescription=chapters[5].querySelector('.chapter-description');
+ const originalProcess=[processTitle.innerHTML,processDescription.textContent];
+ const processCopy=[['Концепция.<br><em>С вашего характера.</em>','Определяем задачи сайта, атмосферу и путь гостя. Согласовываем основу проекта.'],['Дизайн.<br><em>В каждой детали.</em>','Соединяем интерьер, фирменный стиль и движение. Показываем и согласовываем оформление.'],['Возможности.<br><em>Всё связано.</em>','Прогулка, меню, выбор стола и бронирование работают как единый путь гостя.'],['Запуск.<br><em>Готово к встрече.</em>','Проверяем сайт на разных экранах, публикуем и передаём вам готовый проект.']];
+ const mobileVisual=runway.querySelector('.mobile-visual'),artboard=runway.querySelector('.mobile-artboard'),workNav=runway.querySelector('.mobile-work-nav');
+ let lastScene=-1;
  const stops=[0,1.2,2.25,3.3,4.4,5.35];
  const ids=['top','possibilities','evening','cuisine','scope','process'];
  let raf=0,start=0,distance=1,width=0,height=0,mobile=false,active=-1,staticMode=true,lastWidth=0;
@@ -15,7 +20,8 @@ export function mountStory({isStatic}){
   width=stage.clientWidth;height=stage.clientHeight;mobile=width<=800;
   start=runway.getBoundingClientRect().top+window.scrollY;
   distance=Math.max(1,runway.offsetHeight-height);
-  anchors.forEach((a,i)=>a.style.top=`${stops[i]/END*distance}px`);
+  anchors.forEach((a,i)=>a.style.top=`${mobile?(i+.12)/9*distance:stops[i]/END*distance}px`);
+  runway.querySelectorAll('[data-process-stop]').forEach(a=>a.style.top=`${mobile?(5+Number(a.dataset.processStop)+.12)/9*distance:stops[5]/END*distance}px`);
  }
  function rect(el,v,inset=1){
   let [x,y,w,h]=v;
@@ -28,7 +34,9 @@ export function mountStory({isStatic}){
  function opacity(el,n){el.style.opacity=n.toFixed(4)}
  function paint(){
   raf=0;if(staticMode)return;
-  const state=frameAt((window.scrollY-start)/distance*END,mobile);
+  const raw=(window.scrollY-start)/distance*END;
+  if(mobile){paintMobile(raw);return}
+  const state=frameAt(raw,false);
   for(const key of ['room','reservation','dish','browser','build']){rect(art[key],state[key],key==='room'?state.hall:1);opacity(art[key],state[key+'Opacity'])}
   art.room.style.borderRadius=`${state.hall*24}px ${state.hall*4}px ${state.hall*40}px ${state.hall*4}px`;
   opacity(hall,state.hall);opacity(shade,state.shade);opacity(pin,state.pin);fields.forEach(e=>opacity(e,state.fields));opacity(dishLabel,state.dishLabel);opacity(map,state.map);
@@ -43,9 +51,36 @@ export function mountStory({isStatic}){
   }
   runway.dataset.chapter=String(active);runway.dataset.progress=state.p.toFixed(4);
  }
+ function paintMobile(raw){
+  const state=mobileSceneAt(raw),scene=state.scene;
+  if(lastScene!==scene){
+   lastScene=scene;active=state.chapter;
+   root.dataset.mobileScene=String(scene);
+   runway.dataset.chapter=String(active);runway.dataset.mobileScene=String(scene);
+   chapters.forEach((e,i)=>{e.inert=i!==active;e.classList.toggle('is-current',i===active);e.setAttribute('aria-hidden',String(i!==active));e.style.opacity=i===active?'1':'0';e.style.transform='none'});
+   nav.forEach((e,i)=>i===active?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+   mobileVisual.hidden=scene===0;workNav.hidden=scene<5;
+   artboard.querySelectorAll('[data-mobile-scene]').forEach(e=>e.hidden=Number(e.dataset.mobileScene)!==scene);
+   [...workNav.children].forEach((e,i)=>i===state.process?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+   if(scene>=5){processTitle.innerHTML=processCopy[state.process][0];processDescription.textContent=processCopy[state.process][1]}
+  }
+  if(scene>0){
+   const copyHeight=chapters[active].offsetHeight,top=86,bottom=height-82;
+   const rail=scene>=5?30:0,available=Math.max(80,bottom-top-copyHeight-24-rail);
+   const scale=Math.min((width*.86)/360,available/270);
+   const artHeight=270*scale;
+   mobileVisual.style.cssText=`top:${top}px;height:${artHeight}px;width:${360*scale}px`;
+   artboard.style.transform=`scale(${scale})`;
+   workNav.style.top=`${top+artHeight+8}px`;
+   chapters[active].style.top=`${top+artHeight+rail+20}px`;
+  }else chapters[0].style.removeProperty('top');
+  runway.dataset.progress=clamp(raw,0,END).toFixed(4);
+ }
  function schedule(){if(!raf&&!staticMode)raf=requestAnimationFrame(paint)}
  function configure(){
   const previous=staticMode,current=Math.max(0,active);staticMode=isStatic()||matchMedia('(max-height:480px)').matches;
+  mobile=stage.clientWidth<=800;lastScene=-1;root.classList.toggle('story-mobile',mobile&&!staticMode);
+  processTitle.innerHTML=originalProcess[0];processDescription.textContent=originalProcess[1];chapters.forEach(e=>e.style.removeProperty('top'));
   root.classList.toggle('story-ready',!staticMode);root.classList.toggle('story-reading',staticMode);active=-1;
   // Native anchor targets live at scroll checkpoints in motion mode, and on real content in reading mode.
   anchors.forEach((e,i)=>{e.removeAttribute('id');chapters[i].removeAttribute('id');(staticMode?chapters[i]:e).id=ids[i]});
@@ -66,5 +101,5 @@ export function mountStory({isStatic}){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
  lastWidth=document.documentElement.clientWidth;configure();
  // Honor direct links after native targets have acquired their enhanced positions.
- if(location.hash&&ids.includes(location.hash.slice(1)))requestAnimationFrame(()=>{document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});schedule()});
+ if(location.hash&&[...ids,'process-design','process-features','process-launch'].includes(location.hash.slice(1)))requestAnimationFrame(()=>{document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});schedule()});
 }

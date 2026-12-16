@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#211e18"><meta name="description" content="Меридиам — сайты для ресторанов с интерактивной прогулкой, меню и выбором столов. Попробуйте демонстрационный проект и обсудите сайт вашего заведения.">
 <title>Меридиам — сайты, которые передают атмосферу ресторана</title>
 <link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="showcase.css?v=4">
-<link rel="stylesheet" href="story.css?v=5">
+<link rel="stylesheet" href="story.css?v=6">
 <link rel="stylesheet" href="contacts.css?v=5">
 </head>
 <body>
@@ -20,7 +20,7 @@
 <button id="motion" class="motion" data-motion aria-label="Отключить анимацию" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button></header>
 <main>
 <section class="presentation" id="presentation" aria-label="От первого впечатления к сайту вашего ресторана">
-<div class="story-anchors" aria-hidden="true"><span data-stop="0"></span><span data-stop="1"></span><span data-stop="2"></span><span data-stop="3"></span><span data-stop="4"></span><span data-stop="5"></span></div>
+<div class="story-anchors" aria-hidden="true"><span data-stop="0"></span><span data-stop="1"></span><span data-stop="2"></span><span data-stop="3"></span><span data-stop="4"></span><span data-stop="5"></span><span data-process-stop="1" id="process-design"></span><span data-process-stop="2" id="process-features"></span><span data-process-stop="3" id="process-launch"></span></div>
 <div class="story-stage hero">
 <div class="story-art" aria-hidden="true">
  <div class="story-room" data-art="room"><picture><source media="(max-width:700px)" srcset="assets/hero-800.jpg"><img class="story-terrace" src="assets/hero-1440.jpg" width="1440" height="810" fetchpriority="high" alt=""></picture><img class="story-hall" src="../homepage-preview/assets/aisle.jpg" width="1440" height="1000" alt=""><div class="room-shade"></div><span class="story-pin">М07<small>Основной зал · 4 гостя</small></span></div>
@@ -29,6 +29,17 @@
  <div class="story-dish" data-art="dish"><img src="assets/tuna-story.jpg" alt="" width="1024" height="1024"><div class="dish-label"><span>Тартар из тунца</span><small>Тунец · авокадо · понзу</small></div></div>
  <div class="story-build" data-art="build"><div class="build-line"></div><span data-build="0">01 <b>Концепция</b></span><span data-build="1">02 <b>Дизайн</b></span><span data-build="2">03 <b>Возможности</b></span><span data-build="3">04 <b>Запуск</b></span></div>
 </div>
+<div class="mobile-visual" aria-hidden="true"><div class="mobile-artboard">
+<section data-mobile-scene="1" class="mobile-room"><img src="../homepage-preview/assets/aisle.jpg" alt=""><span>М07 · Основной зал · 4 гостя</span></section>
+<section data-mobile-scene="2" class="mobile-booking"><small>ВАШ ВЕЧЕР В МЕРИДИАМ ↗</small><h3>Стол М07</h3><p>Основной зал · до 4 гостей</p><div class="mobile-fields"><span>Дата<b data-demo-date>Сегодня</b></span><span>Время<b>19:00</b></span><span>Гостей<b>2</b></span></div><h4>Начните вечер<br>с любимого блюда.</h4><p>Посмотреть меню ↗</p><small>Демонстрация · без оформления брони</small></section>
+<section data-mobile-scene="3" class="mobile-food"><img src="assets/tuna-story.jpg" alt=""><span>Тартар из тунца<small>Тунец · авокадо · понзу</small></span></section>
+<section data-mobile-scene="4" class="mobile-site"><header>● ● ● <span>ВАШ РЕСТОРАН ↗</span></header><div class="mobile-site-hero"><img src="assets/hero-800.jpg" alt=""><h3>Ваш вечер<br><em>начинается здесь.</em></h3></div><div class="mobile-site-bottom"><h4>Меню ресторана<small>Интерьер · меню · выбор стола</small></h4><img src="assets/tuna-story.jpg" alt=""></div></section>
+<section data-mobile-scene="5" class="mobile-work"><small>01 / КОНЦЕПЦИЯ</small><h3>Сначала —<br>ваш ресторан.</h3><p>Атмосфера заведения<br>Задачи сайта<br>Путь вашего гостя</p><span>Основа будущего проекта</span></section>
+<section data-mobile-scene="6" class="mobile-work design"><small>02 / ДИЗАЙН</small><img src="assets/hero-800.jpg" alt=""><h3>Ваш характер.<br>В каждой детали.</h3><span>Стиль · композиция · движение</span></section>
+<section data-mobile-scene="7" class="mobile-work features"><small>03 / ВОЗМОЖНОСТИ</small><h3>Всё для выбора.</h3><div><span>Обзор ресторана</span><span>План и столы</span><span>Меню заведения</span><span>Бронирование</span></div><p>Связанный путь гостя — от интереса до действия.</p></section>
+<section data-mobile-scene="8" class="mobile-work"><small>04 / ЗАПУСК</small><h3>Готов к встрече<br>с гостями.</h3><p>Проверка на разных экранах<br>Публикация сайта<br>Передача проекта</p><span>От согласованной идеи к работающему сайту</span></section>
+</div></div>
+<nav class="mobile-work-nav" aria-label="Этапы создания сайта"><a href="#process">Концепция</a><a href="#process-design">Дизайн</a><a href="#process-features">Возможности</a><a href="#process-launch">Запуск</a></nav>
 <div class="presentation-copy-stack">
  <article class="presentation-copy story-intro" data-chapter="0" id="top" aria-labelledby="hero-title"><p class="eyebrow">МЕРИДИАМ / САЙТЫ ДЛЯ РЕСТОРАНОВ</p><h1 id="hero-title">Атмосфера ресторана.<br><em>Впечатление<br>с первого экрана.</em></h1><p class="chapter-description">Ваш гость уже представляет свой вечер.<br>Поможем ему сделать следующий шаг.</p><div class="chapter-actions"><a class="button filled" data-tour="terrace" href="../panorama-tour/?view=terrace">Посмотреть глазами гостя <span>↗</span></a></div><a class="story-scroll" href="#possibilities">Прокрутите, чтобы увидеть историю <span>↓</span></a></article>
  <article class="presentation-copy" data-chapter="1" id="possibilities" aria-labelledby="journey-title"><img class="chapter-poster" loading="lazy" src="../homepage-preview/assets/aisle.jpg" alt="Основной зал ресторана"><p class="eyebrow">01 / ПУТЬ ГОСТЯ · ВЫБРАТЬ МЕСТО</p><h2 id="journey-title">Не просто стол.<br><em>Ваше место.</em></h2><p class="chapter-description">Гость видит зал, расположение столов и пространство вокруг. И выбирает место для своего вечера.</p><div class="chapter-actions"><button class="button filled" data-try-selection>Попробовать выбор стола <span>↗</span></button><button class="quiet-link" id="plan">Открыть весь план ↗</button></div></article>
@@ -57,6 +68,6 @@
     <div class="plan-layout"><section class="plan-main" aria-label="План ресторана"><nav id="plan-zones" aria-label="Зоны на плане"><button data-zone="all" aria-pressed="true">Весь ресторан</button><button data-zone="hall" aria-pressed="false">Основной зал</button><button data-zone="vip" aria-pressed="false">VIP-зал</button><button data-zone="terrace" aria-pressed="false">Терраса</button></nav><div class="map-scroll"><svg id="map" viewBox="-1.1 -1.1 26.2 24.7" role="group" aria-label="План ресторана. Выберите стол, чтобы узнать о нём больше."></svg></div><div class="plan-map-footer"><div class="plan-key"><span><i class="legend-table"></i>Выбранный стол</span><span><i class="legend-you"></i>Вы здесь</span></div><button id="map-zoom" aria-pressed="false" aria-label="Увеличить план">+</button></div></section>
     <aside class="plan-aside"><div class="plan-summary"><span class="eyebrow">ПРОСТРАНСТВО ДЛЯ ВАШЕГО ВЕЧЕРА</span><div class="plan-stats"><p><strong>20</strong>столов</p><p><strong>3</strong>гостевые зоны</p></div></div><div class="selected-table-card"><span class="eyebrow">ВЫБРАННЫЙ СТОЛ</span><h3 id="map-table-name">М07</h3><p id="map-table-zone">Основной зал</p><p id="map-table-seats"><span data-icon="guests"></span>До 4 гостей</p><button id="map-seat" class="primary-button">Посмотреть с места<span data-icon="arrow"></span></button><button id="map-book" class="primary-button">Выбрать дату<span data-icon="calendar"></span></button><p id="map-table-note" class="muted">Обзор с места гостя</p></div><div class="map-location"><span data-icon="pin"></span><p id="map-position"></p></div><a class="source-plan" href="../panorama-tour/references/layout.png" target="_blank" rel="noopener">Размерная планировка<span data-icon="external"></span></a></aside></div>
   </dialog><noscript><div class="noscript-note">Для интерактивных возможностей включите JavaScript. <a href="mailto:meridiamstudio@mail.ru">Написать в Меридиам</a></div></noscript>
-<script type="module" src="page.js?v=5"></script>
+<script type="module" src="page.js?v=6"></script>
 <script src="contacts.js?v=5" defer></script>
 </body></html>

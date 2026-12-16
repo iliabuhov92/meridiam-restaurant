@@ -39,3 +39,9 @@ export function frameAt(raw,mobile=false){
   chapters:Array.from({length:6},(_,i)=>chapterState(p,i))
  };
 }
+
+// Mobile scenes hold a complete composition; native scroll selects the next stop.
+export function mobileSceneAt(raw){
+ const scene=Math.min(8,Math.max(0,Math.floor(clamp(raw,0,END)/END*9)));
+ return {scene,chapter:Math.min(5,scene),process:Math.max(0,scene-5)};
+}
