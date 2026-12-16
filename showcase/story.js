@@ -11,17 +11,19 @@ export function mountStory({isStatic}){
  const originalProcess=[processTitle.innerHTML,processDescription.textContent];
  const processCopy=[['Концепция.<br><em>С вашего характера.</em>','Определяем задачи сайта, атмосферу и путь гостя. Согласовываем основу проекта.'],['Дизайн.<br><em>В каждой детали.</em>','Соединяем интерьер, фирменный стиль и движение. Показываем и согласовываем оформление.'],['Возможности.<br><em>Всё связано.</em>','Прогулка, меню, выбор стола и бронирование работают как единый путь гостя.'],['Запуск.<br><em>Готово к встрече.</em>','Проверяем сайт на разных экранах, публикуем и передаём вам готовый проект.']];
  const mobileVisual=runway.querySelector('.mobile-visual'),artboard=runway.querySelector('.mobile-artboard'),workNav=runway.querySelector('.mobile-work-nav');
- let lastScene=-1,mobileAnimations=[];
+ let lastScene=-1,mobileAnimations=[],layoutDirty=true,layoutPasses=0,lastDesktopProgress=-1;
  function stopMobileMotion(){mobileAnimations.forEach(a=>a.cancel());mobileAnimations=[]}
  function enterMobileScene(direction){
   stopMobileMotion();
   if(isStatic()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   for(const [el,distance,duration,delay] of [[mobileVisual,32,480,0],[chapters[active],24,440,50]]){
    if(el.hidden)continue;
-   mobileAnimations.push(el.animate([
+   const animation=el.animate([
     {opacity:0,translate:`0 ${distance*direction}px`},
     {opacity:1,translate:'0 0'}
-   ],{duration,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
+   ],{duration,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+   mobileAnimations.push(animation);
+   animation.onfinish=()=>{animation.cancel();mobileAnimations=mobileAnimations.filter(a=>a!==animation)};
   }
  }
 
@@ -30,6 +32,7 @@ export function mountStory({isStatic}){
  let raf=0,start=0,distance=1,width=0,height=0,mobile=false,active=-1,staticMode=true,lastWidth=0;
 
  function measure(){
+  layoutDirty=true;lastDesktopProgress=-1;
   width=stage.clientWidth;height=stage.clientHeight;mobile=width<=800;
   start=runway.getBoundingClientRect().top+window.scrollY;
   distance=Math.max(1,runway.offsetHeight-height);
@@ -46,10 +49,12 @@ export function mountStory({isStatic}){
  }
  function opacity(el,n){el.style.opacity=n.toFixed(4)}
  function paint(){
-  raf=0;if(staticMode)return;
+  raf=0;if(staticMode||document.hidden||document.querySelector('#page').inert)return;
   const raw=(window.scrollY-start)/distance*END;
   if(mobile){paintMobile(raw);return}
-  const state=frameAt(raw,false);
+  const bounded=clamp(raw,0,END);if(bounded===lastDesktopProgress&&!layoutDirty)return;
+  lastDesktopProgress=bounded;layoutDirty=false;
+  const state=frameAt(bounded,false);
   for(const key of ['room','reservation','dish','browser','build']){rect(art[key],state[key],key==='room'?state.hall:1);opacity(art[key],state[key+'Opacity'])}
   art.room.style.borderRadius=`${state.hall*24}px ${state.hall*4}px ${state.hall*40}px ${state.hall*4}px`;
   opacity(hall,state.hall);opacity(shade,state.shade);opacity(pin,state.pin);fields.forEach(e=>opacity(e,state.fields));opacity(dishLabel,state.dishLabel);opacity(map,state.map);
@@ -66,6 +71,7 @@ export function mountStory({isStatic}){
  }
  function paintMobile(raw){
   const state=mobileSceneAt(raw),scene=state.scene;
+  if(scene===lastScene&&!layoutDirty)return;
   const previousScene=lastScene;
   if(lastScene!==scene){
    stopMobileMotion();
@@ -90,6 +96,7 @@ export function mountStory({isStatic}){
    chapters[active].style.top=`${top+artHeight+rail+20}px`;
   }else chapters[0].style.removeProperty('top');
   if(previousScene>=0&&previousScene!==scene)enterMobileScene(scene>previousScene?1:-1);
+  layoutDirty=false;runway.dataset.layoutPasses=String(++layoutPasses);
   runway.dataset.progress=clamp(raw,0,END).toFixed(4);
  }
  function schedule(){if(!raf&&!staticMode)raf=requestAnimationFrame(paint)}
@@ -111,11 +118,12 @@ export function mountStory({isStatic}){
  window.addEventListener('scroll',schedule,{passive:true});
  window.addEventListener('resize',()=>{
   const w=document.documentElement.clientWidth;
-  if(w!==lastWidth){lastWidth=w;configure();}else if(!staticMode){measure();schedule();}
+  if(w!==lastWidth){lastWidth=w;configure();}else if(!staticMode&&stage.clientHeight!==height){measure();schedule();}
  },{passive:true});
  window.addEventListener('meridiam:motion-change',configure);
  window.addEventListener('pageshow',()=>{if(!staticMode){measure();schedule()}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
+ document.fonts?.ready.then(()=>{layoutDirty=true;schedule()});
  lastWidth=document.documentElement.clientWidth;configure();
  // Honor direct links after native targets have acquired their enhanced positions.
  if(location.hash&&[...ids,'process-design','process-features','process-launch'].includes(location.hash.slice(1)))requestAnimationFrame(()=>{document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});schedule()});

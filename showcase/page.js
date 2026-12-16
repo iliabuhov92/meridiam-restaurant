@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 history.scrollRestoration='auto';
 const frame=$('#tour-frame'),page=$('#page'),hero=$('.hero'),motion=$('#motion'),back=$('#tour-return');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let paused=reduced.matches,visibleHero=true,visibleInvite=false,ready=false,failed=false,mode='home',entry=0,lastTrigger=null,savedScroll=0,pendingTimer=0;
+let paused=reduced.matches,ready=false,failed=false,mode='home',entry=0,lastTrigger=null,savedScroll=0,pendingTimer=0;
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
@@ -12,17 +12,16 @@ const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
- post('motion',{paused:paused||reduced.matches||document.hidden||(!visibleHero&&!visibleInvite&&mode==='home')});
+ // The presentation uses its own images. Its hidden panorama must never render in the background.
+ post('motion',{paused:paused||reduced.matches||document.hidden||(mode!=='tour'&&mode!=='entering')});
 }
-new IntersectionObserver(([e])=>{visibleHero=e.isIntersecting;syncMotion()},{threshold:.05}).observe(hero);
-new IntersectionObserver(([e])=>{visibleInvite=e.isIntersecting;syncMotion()},{threshold:.15}).observe($('#explore'));
 document.querySelectorAll('[data-motion]').forEach(b=>b.addEventListener('click',()=>{paused=!paused;syncMotion();window.dispatchEvent(new Event('meridiam:motion-change'))}));
 reduced.addEventListener('change',()=>{paused=reduced.matches;syncMotion();window.dispatchEvent(new Event('meridiam:motion-change'))});
 document.addEventListener('visibilitychange',syncMotion);
 function urlFor(view){const u=new URL(location.href);view?u.searchParams.set('tour',view):u.searchParams.delete('tour');return u}
 function begin(view,push=true){
  if(push)history.pushState({previewTour:true},'',urlFor(view));
- mode='entering';page.inert=true;document.body.classList.add('entering');
+ mode='entering';syncMotion();page.inert=true;document.body.classList.add('entering');
  post('enter',{view,instant:reduced.matches||savedScroll>innerHeight*.2});
  clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>{if(mode==='entering')location.assign(tourURL(view))},10000);
 }
@@ -65,8 +64,6 @@ $('#cancel-tour-load').addEventListener('click',cancelTourLoad);
 $('#tour-loading').addEventListener('cancel',cancelTourLoad);
 for(const a of document.querySelectorAll('[data-tour]'))a.addEventListener('pointerenter',startFrame,{once:true});
 window.addEventListener('popstate',()=>{const view=new URLSearchParams(location.search).get('tour');if(view){if(mode==='home')openTour(view,null,false);else if(ready)begin(view,false)}else if(mode!=='home')returnHome()});
-window.addEventListener('pointermove',e=>{if(mode==='home'&&visibleHero&&!paused&&!reduced.matches&&matchMedia('(hover:hover)').matches)post('pointer',{x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5})},{passive:true});
-document.addEventListener('mouseleave',()=>post('pointer',{x:0,y:0}));
 
 const menu=$('#menu-dialog'),search=$('#menu-search'),filters=$('#menu-filters'),items=$('#menu-items');
 let dishes=[],category='Все блюда',menuLoaded=false;
@@ -172,7 +169,7 @@ $('#copy-request').addEventListener('click',async()=>{
 
 
 // The document owns scrolling. The presentation only reads its position.
-import {mountStory} from './story.js?v=7';
+import {mountStory} from './story.js?v=8';
 for(const label of document.querySelectorAll('[data-demo-date]'))label.textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'}).format(new Date());
 document.querySelector('[data-try-selection]').addEventListener('click',()=>{selectedPlanTable='М07';$('#plan').click()});
 mountStory({isStatic:()=>reduced.matches||paused});

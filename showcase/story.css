@@ -79,3 +79,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .story-mobile .presentation-copy[data-chapter="5"] h2{font-size:30px}.story-mobile .presentation-copy[data-chapter="5"] .chapter-note{display:none}
 @media(max-height:650px){.story-mobile .presentation-copy:not(.story-intro) h2{font-size:26px}.story-mobile .chapter-description{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.story-mobile .presentation-copy{transition:none}}
+
+.story-mobile .presentation-copy{will-change:auto}
