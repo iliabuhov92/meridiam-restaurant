@@ -169,7 +169,7 @@ $('#copy-request').addEventListener('click',async()=>{
 
 
 // The document owns scrolling. The presentation only reads its position.
-import {mountStory} from './story.js?v=8';
+import {mountStory} from './story.js?v=9';
 for(const label of document.querySelectorAll('[data-demo-date]'))label.textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'}).format(new Date());
 document.querySelector('[data-try-selection]').addEventListener('click',()=>{selectedPlanTable='М07';$('#plan').click()});
 mountStory({isStatic:()=>reduced.matches||paused});

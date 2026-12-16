@@ -1,5 +1,6 @@
 // Pure scroll-position model, shared by rendering and regression checks.
-export const END = 6.4;
+export const END = 9;
+export const WORK_START = 5;
 export const clamp = (v, lo=0, hi=1) => Math.min(hi, Math.max(lo, v));
 export const smooth = t => (t=clamp(t),t*t*t*(t*(t*6-15)+10));
 export function track(p, points){
@@ -31,7 +32,7 @@ export function frameAt(raw,mobile=false){
   dishOpacity:track(p,[[0,0],[2.12,0],[2.38,1],[4.9,1],[5.3,0]]),
   dishLabel:track(p,[[0,0],[2.85,0],[3.1,1],[3.7,1],[4.08,0]]),
   browser:box([[0,[42,10,54,80]],[3.6,[42,10,54,80]],[4.25,[45,12,50,76]],[4.85,[45,12,50,76]],[5.35,[49,12,45,64]],[6.4,[53,18,37,52]]],[[0,[7,5,86,46]],[3.6,[7,5,86,46]],[4.25,[10,8,80,42]],[4.85,[10,8,80,42]],[5.35,[18,8,64,34]],[6.4,[22,12,56,30]]]),
-  browserOpacity:track(p,[[0,0],[3.67,0],[4.16,1]]),
+  browserOpacity:track(p,[[0,0],[3.67,0],[4.16,1],[4.8,1],[5.08,0]]),
   build:box([[0,[49,81,45,9]],[6.4,[49,78,45,9]]],[[0,[7,44,86,6]],[6.4,[7,44,86,6]]]),
   buildOpacity:track(p,[[0,0],[4.95,0],[5.3,1]]),
   buildProgress:clamp((p-5.05)/1.15),
@@ -44,4 +45,22 @@ export function frameAt(raw,mobile=false){
 export function mobileSceneAt(raw){
  const scene=Math.min(8,Math.max(0,Math.floor(clamp(raw,0,END)/END*9)));
  return {scene,chapter:Math.min(5,scene),process:Math.max(0,scene-5)};
+}
+
+// Each work stage has a reading plateau, followed by a short reversible handoff.
+export function workFrameAt(raw){
+ const p=clamp(raw,0,END),local=p-WORK_START;
+ const step=clamp(Math.floor(local+.12),0,3);
+ return {
+  step,
+  visible:smooth((p-4.8)/.28),
+  panels:Array.from({length:4},(_,i)=>{
+   const enter=i===0?1:smooth((local-i+.24)/.24);
+   const leave=i===3?0:smooth((local-i-.76)/.24);
+   return {opacity:enter*(1-leave),y:(1-enter)*38-leave*24};
+  }),
+  copy:[1,2,3].reduce((opacity,b)=>local>b-.24&&local<b?smooth(Math.abs((local-b+.24)/.24-.5)*2):opacity,1),
+  feature:clamp(Math.floor((local-2)/.72*4),0,3),
+  progress:clamp(local/3.76)
+ };
 }
