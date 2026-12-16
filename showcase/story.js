@@ -11,7 +11,20 @@ export function mountStory({isStatic}){
  const originalProcess=[processTitle.innerHTML,processDescription.textContent];
  const processCopy=[['Концепция.<br><em>С вашего характера.</em>','Определяем задачи сайта, атмосферу и путь гостя. Согласовываем основу проекта.'],['Дизайн.<br><em>В каждой детали.</em>','Соединяем интерьер, фирменный стиль и движение. Показываем и согласовываем оформление.'],['Возможности.<br><em>Всё связано.</em>','Прогулка, меню, выбор стола и бронирование работают как единый путь гостя.'],['Запуск.<br><em>Готово к встрече.</em>','Проверяем сайт на разных экранах, публикуем и передаём вам готовый проект.']];
  const mobileVisual=runway.querySelector('.mobile-visual'),artboard=runway.querySelector('.mobile-artboard'),workNav=runway.querySelector('.mobile-work-nav');
- let lastScene=-1;
+ let lastScene=-1,mobileAnimations=[];
+ function stopMobileMotion(){mobileAnimations.forEach(a=>a.cancel());mobileAnimations=[]}
+ function enterMobileScene(direction){
+  stopMobileMotion();
+  if(isStatic()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const [el,distance,duration,delay] of [[mobileVisual,32,480,0],[chapters[active],24,440,50]]){
+   if(el.hidden)continue;
+   mobileAnimations.push(el.animate([
+    {opacity:0,translate:`0 ${distance*direction}px`},
+    {opacity:1,translate:'0 0'}
+   ],{duration,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
+  }
+ }
+
  const stops=[0,1.2,2.25,3.3,4.4,5.35];
  const ids=['top','possibilities','evening','cuisine','scope','process'];
  let raf=0,start=0,distance=1,width=0,height=0,mobile=false,active=-1,staticMode=true,lastWidth=0;
@@ -53,7 +66,9 @@ export function mountStory({isStatic}){
  }
  function paintMobile(raw){
   const state=mobileSceneAt(raw),scene=state.scene;
+  const previousScene=lastScene;
   if(lastScene!==scene){
+   stopMobileMotion();
    lastScene=scene;active=state.chapter;
    root.dataset.mobileScene=String(scene);
    runway.dataset.chapter=String(active);runway.dataset.mobileScene=String(scene);
@@ -74,10 +89,12 @@ export function mountStory({isStatic}){
    workNav.style.top=`${top+artHeight+8}px`;
    chapters[active].style.top=`${top+artHeight+rail+20}px`;
   }else chapters[0].style.removeProperty('top');
+  if(previousScene>=0&&previousScene!==scene)enterMobileScene(scene>previousScene?1:-1);
   runway.dataset.progress=clamp(raw,0,END).toFixed(4);
  }
  function schedule(){if(!raf&&!staticMode)raf=requestAnimationFrame(paint)}
  function configure(){
+  stopMobileMotion();
   const previous=staticMode,current=Math.max(0,active);staticMode=isStatic()||matchMedia('(max-height:480px)').matches;
   mobile=stage.clientWidth<=800;lastScene=-1;root.classList.toggle('story-mobile',mobile&&!staticMode);
   processTitle.innerHTML=originalProcess[0];processDescription.textContent=originalProcess[1];chapters.forEach(e=>e.style.removeProperty('top'));

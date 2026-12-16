@@ -64,8 +64,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .story-mobile .story-stage{background:linear-gradient(90deg,#101910bb,#10191040),url('assets/hero-800.jpg') 63% center/cover}
 .story-mobile:not([data-mobile-scene="0"]) .story-stage{background:#151c17}
 .story-mobile .presentation{height:1000svh}
-.story-mobile .presentation-copy:not(.story-intro){top:auto;transition:opacity .18s ease;transform:none!important}
-.story-mobile .presentation-copy.is-current{opacity:1!important}
+.story-mobile .presentation-copy:not(.story-intro){top:auto;transition:none;transform:none!important}
+.story-mobile .presentation-copy.is-current{opacity:1}
 .story-mobile .mobile-visual{display:block;position:absolute;left:50%;transform:translateX(-50%);z-index:1}
 .story-mobile .mobile-visual[hidden],.mobile-artboard>[hidden],.story-mobile .mobile-work-nav[hidden]{display:none}
 .mobile-artboard{width:360px;height:270px;transform-origin:top left}
