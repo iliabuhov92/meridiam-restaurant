@@ -8,7 +8,7 @@ let paused=reduced.matches,ready=false,failed=false,mode='home',entry=0,lastTrig
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
-const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=20261215-fast-2',location.href);
+const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=11',location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
@@ -39,7 +39,7 @@ async function openTour(view,trigger,push=true){
 }
 function returnHome(){
  ++entry;clearTimeout(pendingTimer);mode='home';page.inert=false;frame.inert=true;frame.setAttribute('aria-hidden','true');
- document.body.classList.remove('entering','touring');back.hidden=true;lastTrigger?.removeAttribute('aria-busy');
+ document.body.classList.remove('entering','touring','tour-dialog');back.hidden=true;lastTrigger?.removeAttribute('aria-busy');
  post('preview');syncMotion();if(tables.length)updateTables();document.title='Меридиам — сайты, которые передают атмосферу ресторана';
  window.scrollTo({top:savedScroll,behavior:'instant'});lastTrigger?.focus({preventScroll:true});
 }
@@ -47,7 +47,8 @@ function goBack(){if(history.state?.previewTour)history.back();else{history.repl
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
  const m=e.data||{};
- if(m.type==='meridiam:ready'){
+ if(m.type==='meridiam:dialog'){document.body.classList.toggle('tour-dialog',!!m.open)}
+ else if(m.type==='meridiam:ready'){
   ready=true;failed=false;document.body.classList.add('preview-ready');syncMotion();
   const view=new URLSearchParams(location.search).get('tour');if(view&&mode==='home')openTour(view,null,false);
  }else if(m.type==='meridiam:failed'){failed=true;ready=false;document.body.classList.remove('preview-ready')}
@@ -73,18 +74,18 @@ function renderMenu(){
  const q=search.value.trim().toLocaleLowerCase('ru-RU').replaceAll('ё','е');
  const visible=dishes.filter(d=>(category==='Все блюда'||category===d.category)&&`${d.name} ${d.description}`.toLocaleLowerCase('ru-RU').replaceAll('ё','е').includes(q));
  filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));
- items.innerHTML=visible.length?visible.map(d=>`<article class="menu-item"><img src="${escape(d.imageURL)}" alt="${escape(d.name)}"><h3>${escape(d.name)}</h3><p>${escape(d.description)}</p><strong>${money(d.price)}</strong></article>`).join(''):'<p role="status">Блюда не найдены. Измените запрос или выберите другую категорию.</p>';
+ items.innerHTML=visible.length?visible.map(d=>`<article class="menu-item"><img loading="lazy" decoding="async" src="${escape(d.imageURL)}" alt="${escape(d.name)}"><h3>${escape(d.name)}</h3><p>${escape(d.description)}</p><strong>${money(d.price)}</strong></article>`).join(''):'<p role="status">Блюда не найдены. Измените запрос или выберите другую категорию.</p>';
 }
 async function loadMenu(){
  if(menuLoaded)return;
- try{const url=new URL('../panorama-tour/menu.json',location.href),response=await fetch(url);if(!response.ok)throw Error('Menu unavailable');const data=await response.json();dishes=data.dishes.map(d=>({...d,imageURL:new URL(d.image,url).href}));filters.innerHTML=['Все блюда',...new Set(dishes.map(d=>d.category))].map(c=>`<button type="button" data-category="${escape(c)}" aria-pressed="${c===category}">${escape(c)}</button>`).join('');menuLoaded=true;renderMenu()}
+ try{const url=new URL('../panorama-tour/menu.json',location.href),data=JSON.parse(document.querySelector('#dining-data').textContent);dishes=data.dishes.map(d=>({...d,imageURL:new URL(d.image,url).href}));filters.innerHTML=['Все блюда',...new Set(dishes.map(d=>d.category))].map(c=>`<button type="button" data-category="${escape(c)}" aria-pressed="${c===category}">${escape(c)}</button>`).join('');menuLoaded=true;renderMenu()}
  catch{items.innerHTML='<p role="status">Не удалось загрузить блюда. Можно скачать меню в PDF или открыть меню позже.</p>'}
 }
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>{window.dispatchEvent(new Event('meridiam:stop-scroll'));menu.showModal();loadMenu()}));
 menu.querySelector('.close').addEventListener('click',()=>menu.close());
 menu.addEventListener('click',e=>{if(e.target!==menu)return;const r=menu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close()});
 search.addEventListener('input',renderMenu);
-filters.addEventListener('click',e=>{const b=e.target.closest('button');if(b){category=b.dataset.category;renderMenu()}});
+filters.addEventListener('click',e=>{const b=e.target.closest('button');if(b){category=b.dataset.category;search.value='';renderMenu()}});
 $('#menu-to-book').addEventListener('click',()=>{menu.close();openBooking()});
 
 const form=$('#quick-booking'),date=$('#date'),time=$('#time'),guests=$('#guests'),zone=$('#zone'),table=$('#table'),availability=$('#availability'),confirm=$('#confirm'),receipt=$('#receipt');

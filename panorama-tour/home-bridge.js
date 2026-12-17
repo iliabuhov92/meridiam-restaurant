@@ -2,6 +2,7 @@
 export async function connectHomeTour({canvas,show,draw,setLife,getPose,setPose,getView,defaultPose,available,reduced}){
  const root=document.documentElement;
  const send=(type,extra={})=>parent.postMessage({type:'meridiam:'+type,...extra},location.origin);
+ new MutationObserver(()=>send('dialog',{open:!!document.querySelector('dialog[open]')})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  let mode='preview',paused=reduced.matches,phase=0,last=0,raf=0,operation=0,finishEntry=null;
  let pointer={x:0,y:0},offset={x:0,y:0};
  const controls=[...document.querySelectorAll('body>header,.tour-controls,#walk-links,#terrace-tables,#table-hotspot')];

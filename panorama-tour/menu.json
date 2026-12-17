@@ -17,7 +17,7 @@
       "description": "Тунец, авокадо, соус понзу, кунжут",
       "category": "Закуски",
       "price": 2490,
-      "image": "assets/tuna-tartare.png"
+      "image": "../showcase/assets/tuna-story.jpg"
     },
     {
       "id": "burrata",

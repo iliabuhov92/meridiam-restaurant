@@ -1,5 +1,5 @@
 import {createFloorplan} from './floorplan.js?v=d44e4bb7abfc';
-import {initDining} from './menu.js?v=b2eda85d1d28';
+import {initDining} from './menu.js?v=11';
 import {hydrateIcons} from './icons.js?v=7ab166e6533f';
 import {project,screenUV,decodeIndex,indexAtUV} from './tour-space.js?v=24e11d644261';
 hydrateIcons();
@@ -265,7 +265,7 @@ if(embeddedHome){
   }).catch(()=>{canvas.dataset.windLayers='unavailable'});
  }
  if(gl&&scene.homeLifeMask){const im=new Image();im.src=scene.homeLifeMask;im.decode().then(()=>{const previousMask=lifeTexture;lifeTexture=texture(im);gl.deleteTexture(previousMask);canvas.dataset.lifeMask='ready';draw()}).catch(()=>{canvas.dataset.lifeMask='unavailable'})}
- const {connectHomeTour}=await import('./home-bridge.js?v=ab227add4079');
+ const {connectHomeTour}=await import('./home-bridge.js?v=11');
  await connectHomeTour({canvas,show,draw,setLife:setHomeLife,getPose:()=>({yaw,pitch,fov}),setPose:pose=>{({yaw,pitch,fov}=pose)},getView:()=>current,defaultPose:()=>viewPose(scene.views[current]),available:()=>!!active,reduced});
 }
 const panel=params.get('panel');
