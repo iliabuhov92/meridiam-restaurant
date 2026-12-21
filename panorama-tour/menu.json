@@ -17,7 +17,8 @@
       "description": "Тунец, авокадо, соус понзу, кунжут",
       "category": "Закуски",
       "price": 2490,
-      "image": "../showcase/assets/tuna-story.jpg"
+      "image": "../showcase/assets/tuna-story.jpg",
+      "portion": "160 г"
     },
     {
       "id": "burrata",
@@ -25,7 +26,8 @@
       "description": "Буррата, спелые томаты, руккола и бальзамик",
       "category": "Салаты",
       "price": 1690,
-      "image": "../photo-tour/burrata.webp"
+      "image": "../photo-tour/burrata.webp",
+      "portion": "240 г"
     },
     {
       "id": "soup",
@@ -33,7 +35,8 @@
       "description": "Белые грибы, сливки, трюфельное масло и хрустящие гренки",
       "category": "Супы",
       "price": 890,
-      "image": "../photo-tour/soup.webp"
+      "image": "../photo-tour/soup.webp",
+      "portion": "300 мл"
     },
     {
       "id": "ribeye",
@@ -41,7 +44,144 @@
       "description": "Говядина на гриле с соусом демиглас",
       "category": "Гриль",
       "price": 4990,
-      "image": "../photo-tour/ribeye.webp"
+      "image": "../photo-tour/ribeye.webp",
+      "portion": "320 г"
+    },
+    {
+      "id": "chef0",
+      "category": "Закуски",
+      "name": "Страчателла с инжиром",
+      "description": "Инжир, страчателла, мёд и кедровые орехи",
+      "price": 1190,
+      "portion": "180 г"
+    },
+    {
+      "id": "chef1",
+      "category": "Закуски",
+      "name": "Вителло тоннато",
+      "description": "Телятина, крем из тунца и каперсы",
+      "price": 1450,
+      "portion": "170 г"
+    },
+    {
+      "id": "chef2",
+      "category": "Салаты",
+      "name": "Зелёный салат",
+      "description": "Авокадо, огурец, зелень и лайм",
+      "price": 790,
+      "portion": "190 г"
+    },
+    {
+      "id": "chef3",
+      "category": "Салаты",
+      "name": "Салат с уткой",
+      "description": "Утка, запечённая груша, радиккьо и фундук",
+      "price": 1390,
+      "portion": "210 г"
+    },
+    {
+      "id": "chef4",
+      "category": "Супы",
+      "name": "Уха из судака",
+      "description": "Судак, молодой картофель, порей и укроп",
+      "price": 990,
+      "portion": "320 мл"
+    },
+    {
+      "id": "chef5",
+      "category": "Основные блюда",
+      "name": "Палтус с фенхелем",
+      "description": "Филе палтуса, фенхель, лимонное масло",
+      "price": 2290,
+      "portion": "260 г"
+    },
+    {
+      "id": "chef6",
+      "category": "Основные блюда",
+      "name": "Утиная грудка",
+      "description": "Утка, сельдерей, соус из вишни",
+      "price": 1890,
+      "portion": "280 г"
+    },
+    {
+      "id": "chef7",
+      "category": "Паста и ризотто",
+      "name": "Ризотто с белыми грибами",
+      "description": "Рис карнароли, белые грибы и пармезан",
+      "price": 1350,
+      "portion": "250 г"
+    },
+    {
+      "id": "chef8",
+      "category": "Паста и ризотто",
+      "name": "Лингвини с крабом",
+      "description": "Краб, томаты черри, базилик и чили",
+      "price": 2290,
+      "portion": "260 г"
+    },
+    {
+      "id": "chef9",
+      "category": "Гриль",
+      "name": "Каре ягнёнка",
+      "description": "Ягнёнок на углях, розмарин и печёный чеснок",
+      "price": 2890,
+      "portion": "300 г"
+    },
+    {
+      "id": "chef10",
+      "category": "Гарниры",
+      "name": "Овощи на углях",
+      "description": "Цукини, перец, баклажан и тимьян",
+      "price": 590,
+      "portion": "180 г"
+    },
+    {
+      "id": "chef11",
+      "category": "Гарниры",
+      "name": "Картофельный крем",
+      "description": "Картофель, сливки и трюфельное масло",
+      "price": 490,
+      "portion": "160 г"
+    },
+    {
+      "id": "chef12",
+      "category": "Десерты",
+      "name": "Павлова с ягодами",
+      "description": "Меренга, ванильный крем, малина и голубика",
+      "price": 790,
+      "portion": "150 г"
+    },
+    {
+      "id": "chef13",
+      "category": "Десерты",
+      "name": "Шоколадный фондан",
+      "description": "Тёмный шоколад, сливочное мороженое",
+      "price": 850,
+      "portion": "160 г"
+    },
+    {
+      "id": "chef14",
+      "category": "Напитки",
+      "name": "Лимонад с грушей",
+      "description": "Груша, тархун, лимон и содовая",
+      "price": 490,
+      "portion": "350 мл"
+    },
+    {
+      "id": "chef15",
+      "category": "Напитки",
+      "name": "Облепиховый чай",
+      "description": "Облепиха, апельсин, имбирь и мёд",
+      "price": 690,
+      "portion": "600 мл"
+    },
+    {
+      "id": "chef16",
+      "category": "Напитки",
+      "name": "Эспрессо",
+      "description": "Двойная порция эспрессо",
+      "price": 290,
+      "portion": "60 мл"
     }
   ]
 }

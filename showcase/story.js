@@ -1,3 +1,4 @@
+import {mountCinema} from './cinema.js?v=12';
 import {END,clamp,frameAt,mobileFrameAt,workFrameAt} from './story-model.mjs?v=10';
 export function mountStory({isStatic}){
  const root=document.documentElement,runway=document.querySelector('#presentation'),stage=runway.querySelector('.story-stage');
@@ -9,7 +10,7 @@ export function mountStory({isStatic}){
  const names=['АТМОСФЕРА · МЕРИДИАМ','ВАШЕ МЕСТО · М07','ВАШ ВЕЧЕР · 19:00','МЕНЮ · ПРЕДВКУШЕНИЕ','ВАШ РЕСТОРАН · ВАШ САЙТ','МЕРИДИАМ · ОТ ИДЕИ ДО ЗАПУСКА'];
  const processTitle=document.querySelector('#process-title'),processDescription=chapters[5].querySelector('.chapter-description');
  const originalProcess=[processTitle.innerHTML,processDescription.textContent];
- const processCopy=[['Концепция.<br><em>С вашего характера.</em>','Определяем задачи сайта, атмосферу и путь гостя. Согласовываем основу проекта.'],['Дизайн.<br><em>В каждой детали.</em>','Соединяем интерьер, фирменный стиль и движение. Показываем и согласовываем оформление.'],['Возможности.<br><em>Всё связано.</em>','Прогулка, меню, выбор стола и бронирование работают как единый путь гостя.'],['Запуск.<br><em>Готово к встрече.</em>','Проверяем сайт на разных экранах, публикуем и передаём вам готовый проект.']];
+ const processCopy=[['Концепция.<br><em>С вашего характера.</em>','Определяем задачи сайта, атмосферу и путь гостя. Согласовываем основу проекта.'],['Дизайн.<br><em>В каждой детали.</em>','Показываем макеты для телефона и компьютера. Вместе выбираем, как представить зал, блюда и столики.'],['Возможности.<br><em>Всё связано.</em>','Гость выбирает стол и блюда за один визит на сайт. Отдельно согласуем подключение вашей системы бронирования или CRM.'],['Запуск.<br><em>Готово к встрече.</em>','Проверяем сайт на разных экранах, публикуем и передаём вам готовый проект.']];
  const mobileVisual=runway.querySelector('.mobile-visual'),artboard=runway.querySelector('.mobile-artboard'),workNav=runway.querySelector('.mobile-work-nav');
  const workVisual=runway.querySelector('.work-visual'),workBoard=runway.querySelector('.work-artboard'),workPanels=[...runway.querySelectorAll('[data-work-panel]')],featureCards=[...runway.querySelectorAll('[data-feature]')],featureDots=[...runway.querySelectorAll('.feature-progress i')];
  let lastWorkStep=-1,lastFeature=-1,lastWorkFrame='';
@@ -35,8 +36,8 @@ export function mountStory({isStatic}){
   start=runway.getBoundingClientRect().top+window.scrollY;
   distance=Math.max(1,runway.offsetHeight-height);
   if(!mobile)fitDesktopWork();
-  anchors.forEach((a,i)=>a.style.top=`${mobile?(i+.12)/9*distance:stops[i]/END*distance}px`);
-  runway.querySelectorAll('[data-process-stop]').forEach(a=>a.style.top=`${mobile?(5+Number(a.dataset.processStop)+.12)/9*distance:(5.12+Number(a.dataset.processStop))/END*distance}px`);
+  anchors.forEach((a,i)=>a.style.top=`${mobile?(i?i+.12:0)/9*distance:stops[i]/END*distance}px`);
+  runway.querySelectorAll('[data-process-stop]').forEach(a=>a.style.top=`${a.dataset.processStop==="3"?distance:mobile?(5+Number(a.dataset.processStop)+.12)/9*distance:(5.12+Number(a.dataset.processStop))/END*distance}px`);
  }
  function featureAt(index){
   if(index===lastFeature)return;lastFeature=index;
@@ -172,7 +173,8 @@ export function mountStory({isStatic}){
    const target=staticMode?chapters[current]:anchors[current];target.scrollIntoView({block:'start',behavior:'instant'});schedule();
   }
  }
- // Passive observers never cancel a wheel/touch event or change its velocity.
+ mountCinema(()=>staticMode?[]:[0,...(mobile?[1.12,2.12,3.12,4.12,5.12]:stops.slice(1)),6.12,7.08,7.25,7.43,7.61,END].map(p=>start+p/END*distance));
+ nav.forEach(a=>a.dataset.label=a.getAttribute('aria-label').split(': ').pop());
  window.addEventListener('scroll',schedule,{passive:true});
  window.addEventListener('resize',()=>{
   const w=document.documentElement.clientWidth;

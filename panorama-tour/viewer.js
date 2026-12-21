@@ -1,11 +1,11 @@
 import {createFloorplan} from './floorplan.js?v=d44e4bb7abfc';
-import {initDining} from './menu.js?v=11';
+import {initDining} from './menu.js?v=12';
 import {hydrateIcons} from './icons.js?v=7ab166e6533f';
 import {project,screenUV,decodeIndex,indexAtUV} from './tour-space.js?v=24e11d644261';
 hydrateIcons();
 const embeddedHome=new URLSearchParams(location.search).get('embed')==='home'&&parent!==window;
 const $=s=>document.querySelector(s),canvas=$('#view'),status=$('#status'),hotspot=$('#table-hotspot'),walkLayer=$('#walk-links');
-const scene=await fetch('scene.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()});
+const scene=await fetch('scene.json?v=12',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()});
 const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
 let yaw=0,pitch=0,fov=1.35,current='aisle',active=null,previous=null,fade=1,request=0,oldAngles=[0,0];
 let dining=null,bookingTable='М07',hoveredTable=null,highlightTable=null,highlightAmount=0,highlightRequest=0;
@@ -215,7 +215,7 @@ async function show(name,{immediate=false}={}){
   canvas.dataset.view=name;canvas.dataset.revision=scene.revision;canvas.dataset.panorama=scene.views[name].image;canvas.dataset.mask=scene.views[name].picking;
   ({yaw,pitch,fov}=viewPose(scene.views[name]));hoveredTable=highlightTable=null;highlightAmount=0;highlightRequest++;canvas.dataset.hoveredTable='';
   fade=previous&&!reduced.matches&&!immediate?0:1;$('#point').textContent=scene.views[name].label;$('#viewpoint').value=name;status.textContent='';updateMap();buildWalkLinks();draw();
-  const start=performance.now();function animate(now){if(token!==request)return;fade=Math.min(1,(now-start)/320);draw();if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}}
+  const start=performance.now();function animate(now){if(token!==request)return;const t=Math.min(1,(now-start)/460);fade=t*t*(3-2*t);draw();if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}}
   canvas.dataset.ready='false';if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}
   if(embeddedHome)parent.postMessage({type:'meridiam:view',view:name},location.origin);
  }catch(e){if(token===request){$('#viewpoint').value=current;status.textContent='Не удалось открыть обзор. Выберите нужный вид ещё раз.'}console.error(e)}
@@ -252,7 +252,7 @@ for(const [label,match] of [['Зал и вход',id=>!id.startsWith('vip')&&!id
  for(const [id,view] of Object.entries(scene.views)){if(!match(id))continue;const option=document.createElement('option');option.value=id;option.textContent=view.label;group.append(option)}picker.append(group);
 }
 picker.onchange=e=>show(e.target.value);
-const diningReady=initDining({tables:scene.tables,zones:scene.zones}).then(controller=>{dining=controller;dining.setTable(bookingTable);return controller}).catch(error=>{console.error(error);status.textContent='Меню не загрузилось. Обновите страницу, чтобы повторить.';throw error});
+const diningReady=initDining(scene).then(controller=>{dining=controller;dining.setTable(bookingTable);return controller}).catch(error=>{console.error(error);status.textContent='Меню не загрузилось. Обновите страницу, чтобы повторить.';throw error});
 updateMap();const params=new URLSearchParams(location.search),initial=params.get('view');
 await show(Object.hasOwn(scene.views,initial)?initial:'aisle');
 await diningReady;
@@ -265,7 +265,7 @@ if(embeddedHome){
   }).catch(()=>{canvas.dataset.windLayers='unavailable'});
  }
  if(gl&&scene.homeLifeMask){const im=new Image();im.src=scene.homeLifeMask;im.decode().then(()=>{const previousMask=lifeTexture;lifeTexture=texture(im);gl.deleteTexture(previousMask);canvas.dataset.lifeMask='ready';draw()}).catch(()=>{canvas.dataset.lifeMask='unavailable'})}
- const {connectHomeTour}=await import('./home-bridge.js?v=11');
+ const {connectHomeTour}=await import('./home-bridge.js?v=12');
  await connectHomeTour({canvas,show,draw,setLife:setHomeLife,getPose:()=>({yaw,pitch,fov}),setPose:pose=>{({yaw,pitch,fov}=pose)},getView:()=>current,defaultPose:()=>viewPose(scene.views[current]),available:()=>!!active,reduced});
 }
 const panel=params.get('panel');

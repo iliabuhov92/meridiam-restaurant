@@ -292,6 +292,160 @@
       "fov": 1.1,
       "preview": "assets/fast/cfa94d9bd67b.jpg",
       "pickingFast": "assets/fast/cfa94d9bd67b-pick.png"
+    },
+    "seat-01": {
+      "position": [
+        -6.73,
+        -3.82,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М01",
+      "table": "М01",
+      "selectionTable": "М01",
+      "image": "assets/seat-01.jpg",
+      "picking": "assets/seat-01-tables.png"
+    },
+    "seat-02": {
+      "position": [
+        -4.53,
+        -3.82,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М02",
+      "table": "М02",
+      "selectionTable": "М02",
+      "image": "assets/seat-02.jpg",
+      "picking": "assets/seat-02-tables.png"
+    },
+    "seat-03": {
+      "position": [
+        -0.43,
+        -3.82,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М03",
+      "table": "М03",
+      "selectionTable": "М03",
+      "image": "assets/seat-03.jpg",
+      "picking": "assets/seat-03-tables.png"
+    },
+    "seat-04": {
+      "position": [
+        2.4,
+        -3.82,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М04",
+      "table": "М04",
+      "selectionTable": "М04",
+      "image": "assets/seat-04.jpg",
+      "picking": "assets/seat-04-tables.png"
+    },
+    "seat-05": {
+      "position": [
+        -6.73,
+        -0.72,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М05",
+      "table": "М05",
+      "selectionTable": "М05",
+      "image": "assets/seat-05.jpg",
+      "picking": "assets/seat-05-tables.png"
+    },
+    "seat-06": {
+      "position": [
+        -4.53,
+        -0.72,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М06",
+      "table": "М06",
+      "selectionTable": "М06",
+      "image": "assets/seat-06.jpg",
+      "picking": "assets/seat-06-tables.png"
+    },
+    "seat-08": {
+      "position": [
+        2.4,
+        -0.72,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М08",
+      "table": "М08",
+      "selectionTable": "М08",
+      "image": "assets/seat-08.jpg",
+      "picking": "assets/seat-08-tables.png"
+    },
+    "seat-09": {
+      "position": [
+        -6.73,
+        2.38,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М09",
+      "table": "М09",
+      "selectionTable": "М09",
+      "image": "assets/seat-09.jpg",
+      "picking": "assets/seat-09-tables.png"
+    },
+    "seat-10": {
+      "position": [
+        -4.53,
+        2.38,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М10",
+      "table": "М10",
+      "selectionTable": "М10",
+      "image": "assets/seat-10.jpg",
+      "picking": "assets/seat-10-tables.png"
+    },
+    "seat-11": {
+      "position": [
+        -0.43,
+        2.38,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М11",
+      "table": "М11",
+      "selectionTable": "М11",
+      "image": "assets/seat-11.jpg",
+      "picking": "assets/seat-11-tables.png"
+    },
+    "seat-12": {
+      "position": [
+        2.4,
+        2.38,
+        1.2
+      ],
+      "yaw": -0.06,
+      "pitch": -0.32,
+      "label": "За столом М12",
+      "table": "М12",
+      "selectionTable": "М12",
+      "image": "assets/seat-12.jpg",
+      "picking": "assets/seat-12-tables.png"
     }
   },
   "tables": [
@@ -1067,7 +1221,18 @@
     "Т03": "terrace-t03",
     "Т04": "terrace-t04",
     "Т05": "terrace-t05",
-    "Т06": "terrace-t06"
+    "Т06": "terrace-t06",
+    "М01": "seat-01",
+    "М02": "seat-02",
+    "М03": "seat-03",
+    "М04": "seat-04",
+    "М05": "seat-05",
+    "М06": "seat-06",
+    "М08": "seat-08",
+    "М09": "seat-09",
+    "М10": "seat-10",
+    "М11": "seat-11",
+    "М12": "seat-12"
   },
   "vipDetails": {
     "tableCentresPreserved": true,
@@ -1521,6 +1686,171 @@
         "position": [
           -2.5500000000000007,
           4.65,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-01": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          6.75
+        ],
+        "position": [
+          -1.45,
+          -3.9000000000000004,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-02": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          6.75
+        ],
+        "position": [
+          -1.45,
+          -3.9000000000000004,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-03": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          6.75
+        ],
+        "position": [
+          -1.45,
+          -3.9000000000000004,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-04": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          6.75
+        ],
+        "position": [
+          -1.45,
+          -3.9000000000000004,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-05": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          9.85
+        ],
+        "position": [
+          -1.45,
+          -0.8,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-06": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          9.85
+        ],
+        "position": [
+          -1.45,
+          -0.8,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-08": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          9.85
+        ],
+        "position": [
+          -1.45,
+          -0.8,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-09": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          12.95
+        ],
+        "position": [
+          -1.45,
+          2.3,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-10": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          12.95
+        ],
+        "position": [
+          -1.45,
+          2.3,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-11": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          12.95
+        ],
+        "position": [
+          -1.45,
+          2.3,
+          0.035
+        ],
+        "radius": 0.28
+      }
+    ],
+    "seat-12": [
+      {
+        "target": "aisle",
+        "plan": [
+          9.1,
+          12.95
+        ],
+        "position": [
+          -1.45,
+          2.3,
           0.035
         ],
         "radius": 0.28

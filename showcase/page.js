@@ -8,7 +8,7 @@ let paused=reduced.matches,ready=false,failed=false,mode='home',entry=0,lastTrig
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
-const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=11',location.href);
+const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=12',location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
@@ -66,7 +66,10 @@ $('#tour-loading').addEventListener('cancel',cancelTourLoad);
 for(const a of document.querySelectorAll('[data-tour]'))a.addEventListener('pointerenter',startFrame,{once:true});
 window.addEventListener('popstate',()=>{const view=new URLSearchParams(location.search).get('tour');if(view){if(mode==='home')openTour(view,null,false);else if(ready)begin(view,false)}else if(mode!=='home')returnHome()});
 
+import {dishArt,bindDishes,seatPhoto} from '../panorama-tour/dish-card.js?v=12';
+let venue;
 const menu=$('#menu-dialog'),search=$('#menu-search'),filters=$('#menu-filters'),items=$('#menu-items');
+bindDishes(items,()=>dishes);
 let dishes=[],category='Все блюда',menuLoaded=false;
 const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n);
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -74,11 +77,11 @@ function renderMenu(){
  const q=search.value.trim().toLocaleLowerCase('ru-RU').replaceAll('ё','е');
  const visible=dishes.filter(d=>(category==='Все блюда'||category===d.category)&&`${d.name} ${d.description}`.toLocaleLowerCase('ru-RU').replaceAll('ё','е').includes(q));
  filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));
- items.innerHTML=visible.length?visible.map(d=>`<article class="menu-item"><img loading="lazy" decoding="async" src="${escape(d.imageURL)}" alt="${escape(d.name)}"><h3>${escape(d.name)}</h3><p>${escape(d.description)}</p><strong>${money(d.price)}</strong></article>`).join(''):'<p role="status">Блюда не найдены. Измените запрос или выберите другую категорию.</p>';
+ items.innerHTML=visible.length?visible.map(d=>`<article class="menu-item">${dishArt(d)}<h3>${escape(d.name)}</h3><p>${escape(d.description)}</p><strong>${money(d.price)}</strong></article>`).join(''):'<p role="status">Блюда не найдены. Измените запрос или выберите другую категорию.</p>';
 }
 async function loadMenu(){
  if(menuLoaded)return;
- try{const url=new URL('../panorama-tour/menu.json',location.href),data=JSON.parse(document.querySelector('#dining-data').textContent);dishes=data.dishes.map(d=>({...d,imageURL:new URL(d.image,url).href}));filters.innerHTML=['Все блюда',...new Set(dishes.map(d=>d.category))].map(c=>`<button type="button" data-category="${escape(c)}" aria-pressed="${c===category}">${escape(c)}</button>`).join('');menuLoaded=true;renderMenu()}
+ try{const url=new URL('../panorama-tour/menu.json',location.href),data=JSON.parse(document.querySelector('#dining-data').textContent);dishes=data.dishes.map(d=>({...d,imageURL:d.image?new URL(d.image,url).href:''}));filters.innerHTML=['Все блюда',...new Set(dishes.map(d=>d.category))].map(c=>`<button type="button" data-category="${escape(c)}" aria-pressed="${c===category}">${escape(c)}</button>`).join('');menuLoaded=true;renderMenu()}
  catch{items.innerHTML='<p role="status">Не удалось загрузить блюда. Можно скачать меню в PDF или открыть меню позже.</p>'}
 }
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>{window.dispatchEvent(new Event('meridiam:stop-scroll'));menu.showModal();loadMenu()}));
@@ -115,14 +118,14 @@ form.addEventListener('submit',e=>{
  const selected=tables.find(t=>t.id===table.value);
  if(!selected||!validDate()||occupied(selected)||selected.seats<Number(guests.value)){updateTables();return}
  const booking={id:"preview-"+crypto.randomUUID(),table:selected.id,date:date.value,time:time.value,guests:Number(guests.value),preorder:{}};
- try{const all=stored();all.push(booking);localStorage.setItem(key,JSON.stringify(all));ownBookingId=booking.id;$('#cancel-demo').hidden=false;$('#receipt-message').textContent=`Тестовая бронь сохранена: ${booking.table} · ${booking.date.split('-').reverse().join('.')} · ${booking.time} · гостей: ${booking.guests}. Заявка ресторану не отправлена.`}
+ try{const all=stored();all.push(booking);localStorage.setItem(key,JSON.stringify(all));ownBookingId=booking.id;$('#cancel-demo').hidden=false;seatPhoto(receipt,venue,booking.table,'../panorama-tour/');$('#receipt-message').textContent=`Тестовая бронь сохранена: ${booking.table} · ${booking.date.split('-').reverse().join('.')} · ${booking.time} · гостей: ${booking.guests}. Заявка ресторану не отправлена.`}
  catch{$('#cancel-demo').hidden=true;$('#receipt-message').textContent='Браузер не разрешил сохранить тестовую бронь. Попробуйте изменить настройки хранения.'}
  receipt.hidden=false;updateTables();
 });
-$('#cancel-demo').addEventListener('click',()=>{if(!ownBookingId)return;try{localStorage.setItem(key,JSON.stringify(stored().filter(b=>b.id!==ownBookingId)));ownBookingId=null;$('#cancel-demo').hidden=true;$('#receipt-message').textContent='Тестовая бронь отменена.';updateTables()}catch{$('#receipt-message').textContent='Не удалось отменить тестовую бронь: доступ к хранилищу ограничен.'}});
+$('#cancel-demo').addEventListener('click',()=>{if(!ownBookingId)return;try{localStorage.setItem(key,JSON.stringify(stored().filter(b=>b.id!==ownBookingId)));ownBookingId=null;receipt.querySelector(".seat-photo")?.remove();$('#cancel-demo').hidden=true;$('#receipt-message').textContent='Тестовая бронь отменена.';updateTables()}catch{$('#receipt-message').textContent='Не удалось отменить тестовую бронь: доступ к хранилищу ограничен.'}});
 window.addEventListener('storage',e=>{if(e.key===key)updateTables()});
 document.querySelectorAll('[data-book-zone]').forEach(b=>b.addEventListener('click',()=>{zone.value=b.dataset.bookZone;receipt.hidden=true;updateTables();openBooking()}));
-fetch('../panorama-tour/scene.json').then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()}).then(s=>{tables=s.tables;updateTables();setupPlan(s)}).catch(()=>{availability.textContent='Не удалось загрузить столы. Обновите страницу или откройте план в прогулке.';confirm.disabled=true});
+fetch('../panorama-tour/scene.json?v=12').then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()}).then(s=>{venue=s;tables=s.tables;updateTables();setupPlan(s)}).catch(()=>{availability.textContent='Не удалось загрузить столы. Обновите страницу или откройте план в прогулке.';confirm.disabled=true});
 syncMotion();
 
 // The same architectural plan and table data as the tour; no parallel layout.
@@ -170,7 +173,7 @@ $('#copy-request').addEventListener('click',async()=>{
 
 
 // The document owns scrolling. The presentation only reads its position.
-import {mountStory} from './story.js?v=10';
+import {mountStory} from './story.js?v=12';
 for(const label of document.querySelectorAll('[data-demo-date]'))label.textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'}).format(new Date());
 document.querySelector('[data-try-selection]').addEventListener('click',()=>{selectedPlanTable='М07';$('#plan').click()});
 mountStory({isStatic:()=>reduced.matches||paused});
