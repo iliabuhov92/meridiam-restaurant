@@ -1,9 +1,11 @@
+import {navigation,directions} from './navigation.js?v=16';
 import {createFloorplan} from './floorplan.js?v=14';
 import {initDining} from './menu.js?v=12';
 import {hydrateIcons} from './icons.js?v=7ab166e6533f';
 import {project,screenUV,decodeIndex,indexAtUV} from './tour-space.js?v=24e11d644261';
 hydrateIcons();
 const embeddedHome=new URLSearchParams(location.search).get('embed')==='home'&&parent!==window;
+document.documentElement.classList.toggle('embedded-tour',embeddedHome);
 const $=s=>document.querySelector(s),canvas=$('#view'),status=$('#status'),hotspot=$('#table-hotspot'),walkLayer=$('#walk-links');
 const scene=await fetch('scene.json?v=12',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()});
 const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
@@ -73,6 +75,8 @@ if(gl){
  for(const k of ['pano','oldPano','mask','yaw','pitch','oldYaw','oldPitch','aspect','fov','fade','highlight','selectedIndex','texel','lifeMask','lifeTime','lifeAmount','windClean','windMask','windAvailable'])uniforms[k]=gl.getUniformLocation(program,k);
  const empty=document.createElement('canvas');empty.width=empty.height=1;lifeTexture=texture(empty);windCleanTexture=texture(empty);windMaskTexture=texture(empty);
 }else status.textContent='Панорамный обзор недоступен. Выберите стол на плане зала.';
+// Keep the terrace opening in the mobile field of view on entry.
+scene.views.aisle.portraitYaw=-.08;
 function viewPose(v){const portrait=innerWidth<innerHeight;return {yaw:portrait?(v.portraitYaw??v.yaw):v.yaw,pitch:portrait?(v.portraitPitch??v.pitch):v.pitch,fov:portrait?(v.portraitFov??v.fov??1.35):(v.fov??1.35)}}
 function projected(position){return project(position,scene.views[current].position,yaw,pitch,fov,innerWidth,innerHeight)}
 function pickedIndex(x,y){if(!active)return 0;const [u,v]=screenUV(x,y,innerWidth,innerHeight,yaw,pitch,fov);return indexAtUV(active.ids,active.maskWidth,active.maskHeight,u,v)}
@@ -81,7 +85,7 @@ function marker(){
  if(!active||fade<1||current==='terrace'){hotspot.hidden=true;return}
  const id=hoveredTable||bookingTable,t=scene.tables.find(t=>t.id===id),p=projected([...t.world,.79]);
  const floorTop=$('.tour-controls').getBoundingClientRect().top;
- hotspot.hidden=p.depth<=0||p.x<48||p.x>innerWidth-48||p.y<90||p.y>floorTop-45||pickedIndex(p.x,p.y)!==tableIndex(id);
+ hotspot.hidden=arrows.covered(p.x,p.y)||p.depth<=0||p.x<48||p.x>innerWidth-48||p.y<90||p.y>floorTop-45||pickedIndex(p.x,p.y)!==tableIndex(id);
  if(hotspot.hidden)return;
  hotspot.dataset.table=id;hotspot.innerHTML=id+' <span>'+t.seats+(t.seats===4?' гостя</span>':' гостей</span>');
  hotspot.setAttribute('aria-label','Выбрать стол '+id);hotspot.style.left=p.x+'px';hotspot.style.top=p.y+'px';
@@ -97,43 +101,19 @@ function drawTerraceTables(){
  const bottom=$('.tour-controls').getBoundingClientRect().top-34,used=[];
  for(const {table,button} of terraceButtons){
   const p=projected([...table.world,.80]);
-  button.hidden=current!=='terrace'||fade<1||p.depth<=0||p.x<32||p.x>innerWidth-32||p.y<85||p.y>bottom||pickedIndex(p.x,p.y)!==tableIndex(table.id)||used.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<64);
+  button.hidden=current!=='terrace'||arrows.covered(p.x,p.y)||fade<1||p.depth<=0||p.x<32||p.x>innerWidth-32||p.y<85||p.y>bottom||pickedIndex(p.x,p.y)!==tableIndex(table.id)||used.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<64);
   if(!button.hidden){used.push(p);button.style.left=p.x+'px';button.style.top=p.y+'px'}
  }
 }
-let walkButtons=[];
-function buildWalkLinks(){
- walkLayer.replaceChildren();walkButtons=[];
- for(const link of scene.walkLinks?.[current]||[]){
-  const button=document.createElement('button');button.className='floor-link';button.dataset.target=link.target;
-  const label=scene.views[link.target].label==='Из прохода'?'Основной зал':scene.views[link.target].label;
-  button.setAttribute('aria-label','Перейти: '+label);
-  button.innerHTML='<svg aria-hidden="true"><path class="floor-ring"/><path class="floor-core"/></svg><span class="floor-label"></span>';
-  button.querySelector('span').textContent=label;button.onclick=()=>show(link.target);button.onpointerenter=button.onfocus=()=>{load(link.target,'high').then(trimCache).catch(()=>{})};walkLayer.append(button);walkButtons.push({button,link});
- }
-}
-function drawWalkLinks(){
- const bottom=$('.tour-controls').getBoundingClientRect().top-36,used=[];
- for(const {button,link} of walkButtons){
-  const centre=projected(link.position),points=[];
-  for(let i=0;i<40;i++){const a=i*Math.PI*2/40;points.push(projected([link.position[0]+Math.cos(a)*link.radius,link.position[1]+Math.sin(a)*link.radius,link.position[2]]))}
-  const hidden=fade<1||centre.depth<=0||points.some(p=>p.depth<=0)||centre.x<58||centre.x>innerWidth-58||centre.y<100||centre.y>bottom||used.some(p=>Math.abs(p.x-centre.x)<118&&Math.abs(p.y-centre.y)<70);
-  button.hidden=hidden;if(hidden)continue;used.push(centre);
-  const w=Math.max(48,...points.map(p=>Math.abs(p.x-centre.x)*2+6)),h=Math.max(44,...points.map(p=>Math.abs(p.y-centre.y)*2+6));
-  button.style.cssText=`left:${centre.x}px;top:${centre.y}px;width:${w}px;height:${h}px`;
-  const svg=button.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const path=(scale)=>points.map((p,i)=>(i?'L':'M')+(w/2+(p.x-centre.x)*scale).toFixed(2)+' '+(h/2+(p.y-centre.y)*scale).toFixed(2)).join(' ')+'Z';
-  button.querySelector('.floor-ring').setAttribute('d',path(1));button.querySelector('.floor-core').setAttribute('d',path(.57));
- }
-}
+const arrows=navigation(scene,walkLayer,name=>show(name),name=>load(name,'high').then(trimCache).catch(()=>{}));
 function draw(){
  if(!gl||!active)return;
  const ratio=Math.min(devicePixelRatio,2),w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  gl.viewport(0,0,w,h);gl.useProgram(program);
- for(const [k,v] of Object.entries({yaw,pitch,oldYaw:oldAngles[0],oldPitch:oldAngles[1],aspect:w/h,fov,fade,lifeTime:lifeClock,windAvailable:windReady?1:0,lifeAmount:embeddedHome&&current==='terrace'?lifeStrength:0,highlight:highlightAmount,selectedIndex:highlightTable?tableIndex(highlightTable):0}))gl.uniform1f(uniforms[k],v);
+ for(const [k,v] of Object.entries({yaw,pitch,oldYaw:oldAngles[0],oldPitch:oldAngles[1],aspect:w/h,fov:fov*(1-(reduced.matches?0:.047*Math.sin(Math.PI*fade))),fade,lifeTime:lifeClock,windAvailable:windReady?1:0,lifeAmount:embeddedHome&&current==='terrace'?lifeStrength:0,highlight:highlightAmount,selectedIndex:highlightTable?tableIndex(highlightTable):0}))gl.uniform1f(uniforms[k],v);
  for(const [unit,key,tex] of [[0,'pano',active.texture],[1,'oldPano',(previous||active).texture],[2,'mask',active.mask],[3,'lifeMask',lifeTexture],[4,'windClean',windCleanTexture],[5,'windMask',windMaskTexture]]){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(uniforms[key],unit)}
- gl.uniform2f(uniforms.texel,2/active.maskWidth,2/active.maskHeight);gl.drawArrays(gl.TRIANGLES,0,6);if(!document.documentElement.classList.contains('embedded-preview')){marker();drawWalkLinks();drawTerraceTables()}
+ gl.uniform2f(uniforms.texel,2/active.maskWidth,2/active.maskHeight);gl.drawArrays(gl.TRIANGLES,0,6);if(!document.documentElement.classList.contains('embedded-preview')){arrows.draw(yaw,pitch,fov,fade,bookingTable);marker();drawTerraceTables()}
 }
 function setHighlight(id){
  hoveredTable=id;canvas.dataset.hoveredTable=id||'';const token=++highlightRequest;
@@ -160,16 +140,30 @@ async function load(name,priority='high'){
  if(cache.has(key)){const entry=cache.get(key);cache.delete(key);cache.set(key,entry);return entry}
  const promise=(async()=>{
   // Start with a sharp-enough 2K view and compact, lossless table IDs. Full detail is not a navigation gate.
-  const images=await Promise.all([
+  const [image,mask]=[
    decodeImage(v.preview||v.image,priority).catch(()=>decodeImage(v.image,priority)),
    decodeImage(v.pickingFast||v.picking,priority).catch(()=>decodeImage(v.picking,priority))
-  ]);
-  const c=document.createElement('canvas');c.width=images[1].width;c.height=images[1].height;
-  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(images[1],0,0);
+  ];
+  mask.catch(()=>{});
+  const photo=await image;
+  const c=document.createElement('canvas');c.width=c.height=1;
+  const entry={key,texture:texture(photo),mask:texture(c,true),maskWidth:1,maskHeight:1,ids:new Uint8Array(1),full:!v.preview,upgrading:false};
+  loaded.set(key,entry);
+  entry.pickingReady=mask.then(map=>{
+  if(loaded.get(key)!==entry)return;
+  c.width=map.width;c.height=map.height;
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(map,0,0);
   const rgba=ctx.getImageData(0,0,c.width,c.height).data,ids=new Uint8Array(c.width*c.height);
   for(let i=0;i<ids.length;i++)ids[i]=decodeIndex(rgba[i*4]);
-  const entry={key,texture:texture(images[0]),mask:texture(images[1],true),maskWidth:c.width,maskHeight:c.height,ids,full:!v.preview,upgrading:false};
-  c.width=c.height=0;loaded.set(key,entry);return entry;
+  const old=entry.mask;
+  Object.assign(entry,{mask:texture(map,true),maskWidth:c.width,maskHeight:c.height,ids});
+  gl.deleteTexture(old);c.width=c.height=0;
+  if(entry===active){
+   if(status.dataset.waiting===key){status.textContent='';delete status.dataset.waiting}
+   draw();
+  }
+  }).catch(()=>{entry.pickFailed=true;if(active===entry)status.textContent='Для выбора стола откройте план зала.'});
+  return entry;
  })();cache.set(key,promise);try{return await promise}catch(e){cache.delete(key);throw e}
 }
 function trimCache(){
@@ -187,7 +181,7 @@ async function improveDetail(name,entry){
  try{
   detailController=new AbortController();
   const im=await decodeImage(scene.views[name].image,'low',detailController.signal);
-  if(loaded.get(entry.key)!==entry)return;
+  if(detailController?.signal.aborted||loaded.get(entry.key)!==entry)return;
   const old=entry.texture;entry.texture=texture(im);entry.full=true;gl.deleteTexture(old);
   if(active===entry){canvas.dataset.detail='full';draw()}
  }catch{/* The preview remains usable; a later visit can retry full detail. */}
@@ -198,28 +192,30 @@ function prepareNearby(name,token){
  prepareTimer=setTimeout(()=>{
   if(token!==request||name!==current)return;
   const entry=active;
-  const targets=[...new Set((scene.walkLinks?.[name]||[]).map(l=>l.target))];
-  (async()=>{for(const target of targets){
+  const targets=directions(scene,name).map(l=>l.target);
+  const worker=async()=>{while(targets.length){
+   const target=targets.shift();
    if(token!==request||document.hidden)break;
-   try{await load(target,'high');trimCache()}catch{/* Navigation itself retries a failed warm-up. */}
+   try{await load(target,'low');trimCache()}catch{/* Navigation itself retries a failed warm-up. */}
   }
-  if(token===request&&name===current)improveDetail(name,entry);
-  })();
+  };
+  Promise.all([worker(),worker()]).then(()=>{if(token===request&&name===current)improveDetail(name,entry)});
+
  },180);
 }
 async function show(name,{immediate=false}={}){
- if(!gl||!scene.views[name])return;const selectionAtStart=selectionVersion,token=++request,requestedAt=performance.now();clearTimeout(prepareTimer);detailController?.abort();canvas.dataset.ready='false';canvas.dataset.requestedView=name;status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…';
+ if(!gl||!scene.views[name])return;const selectionAtStart=selectionVersion,token=++request,requestedAt=performance.now();clearTimeout(prepareTimer);detailController?.abort();canvas.dataset.ready='false';canvas.dataset.requestedView=name;delete status.dataset.waiting;status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…';
  try{
   const next=await load(name);if(token!==request){trimCache();return}
   previous=active;oldAngles=[yaw,pitch];active=next;current=name;canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);if(selectionVersion===selectionAtStart&&!$('#floorplan').open&&!$('#details').open)selectBooking(preferredTable());
   const address=new URL(location.href);address.searchParams.set('view',name);address.searchParams.set('rev',scene.revision);history.replaceState(null,'',address);
   canvas.dataset.view=name;canvas.dataset.revision=scene.revision;canvas.dataset.panorama=scene.views[name].image;canvas.dataset.mask=scene.views[name].picking;
   ({yaw,pitch,fov}=viewPose(scene.views[name]));hoveredTable=highlightTable=null;highlightAmount=0;highlightRequest++;canvas.dataset.hoveredTable='';
-  fade=previous&&!reduced.matches&&!immediate?0:1;$('#point').textContent=scene.views[name].label;$('#viewpoint').value=name;status.textContent='';updateMap();buildWalkLinks();draw();
-  const start=performance.now();function animate(now){if(token!==request)return;const t=Math.min(1,(now-start)/460);fade=t*t*(3-2*t);draw();if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}}
+  fade=previous&&!reduced.matches&&!immediate?0:1;$('#point').textContent=scene.views[name].label;$('#viewpoint').value=name;status.textContent=next.pickFailed?'Для выбора стола откройте план зала.':'';updateMap();arrows.build(name);draw();
+  const start=performance.now();function animate(now){if(token!==request)return;const t=Math.min(1,(now-start)/570);fade=t*t*(3-2*t);draw();if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}}
   canvas.dataset.ready='false';if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}
   if(embeddedHome)parent.postMessage({type:'meridiam:view',view:name},location.origin);
- }catch(e){if(token===request){$('#viewpoint').value=current;status.textContent='Не удалось открыть обзор. Выберите нужный вид ещё раз.'}console.error(e)}
+ }catch(e){if(token===request){fade=1;previous=null;canvas.dataset.ready=String(!!active);draw();$('#viewpoint').value=current;status.textContent='Не удалось открыть обзор. Выберите нужный вид ещё раз.'}console.error(e)}
 }
 const pointers=new Map();let startPoint,dragged=false,pinch=0;
 canvas.addEventListener('pointerdown',e=>{
@@ -235,7 +231,17 @@ canvas.addEventListener('pointermove',e=>{
  else{yaw-=(e.clientX-old[0])*.004;pitch=Math.max(-1.25,Math.min(1.25,pitch+(e.clientY-old[1])*.004));if(Math.hypot(e.clientX-startPoint[0],e.clientY-startPoint[1])>6)dragged=true}
  if(hoveredTable)setHighlight(null);draw();
 });
-canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(!dragged&&fade===1){const id=hit(e.clientX,e.clientY);if(id)openTable(id)}});
+canvas.addEventListener('pointerup',async e=>{
+ pointers.delete(e.pointerId);
+ if(dragged||fade!==1||!active)return;
+ const entry=active,pose=[yaw,pitch,fov],token=request;
+ if(entry.maskWidth===1&&!entry.pickFailed){
+  status.dataset.waiting=entry.key;status.textContent='Загружаем столы…';
+  await entry.pickingReady;
+  if(request!==token||active!==entry||pose[0]!==yaw||pose[1]!==pitch||pose[2]!==fov||document.querySelector('dialog[open]'))return;
+ }
+ const id=hit(e.clientX,e.clientY);if(id)openTable(id);
+});
 canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);dragged=true});
 canvas.addEventListener('pointerleave',e=>{if(!pointers.size&&e.relatedTarget!==hotspot)setHighlight(null)});
 canvas.addEventListener('keydown',e=>{
@@ -243,14 +249,14 @@ canvas.addEventListener('keydown',e=>{
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
  yaw+=e.key==='ArrowLeft'?.1:e.key==='ArrowRight'?-.1:0;pitch=Math.max(-1.25,Math.min(1.25,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));setHighlight(null);draw();
 });
-canvas.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(.7,Math.min(1.6,fov+e.deltaY*.001));draw()},{passive:false});let portraitMode=innerWidth<innerHeight;window.addEventListener('resize',()=>{const portrait=innerWidth<innerHeight;if(portrait!==portraitMode&&current==='terrace')({yaw,pitch,fov}=viewPose(scene.views[current]));portraitMode=portrait;draw()});
+canvas.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(.7,Math.min(1.6,fov+e.deltaY*.001));draw()},{passive:false});let portraitMode=innerWidth<innerHeight;window.addEventListener('resize',()=>{const portrait=innerWidth<innerHeight;if(portrait!==portraitMode&&(current==='terrace'||current==='aisle'))({yaw,pitch,fov}=viewPose(scene.views[current]));portraitMode=portrait;draw()});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();status.textContent='Обзор приостановлен. Обновите страницу, чтобы продолжить.'});
 hotspot.onclick=()=>openTable(hotspot.dataset.table);hotspot.onfocus=()=>setHighlight(hotspot.dataset.table);hotspot.onblur=()=>setHighlight(null);
 hotspot.onpointerenter=()=>setHighlight(hotspot.dataset.table);hotspot.onpointerleave=()=>setHighlight(null);
 const picker=$('#viewpoint');
 for(const [label,match] of [['Зал и вход',id=>!id.startsWith('vip')&&!id.startsWith('terrace')],['VIP-зал',id=>id.startsWith('vip')],['Терраса',id=>id.startsWith('terrace')]]){
  const group=document.createElement('optgroup');group.label=label;
- for(const [id,view] of Object.entries(scene.views)){if(!match(id))continue;const option=document.createElement('option');option.value=id;option.textContent=view.label;group.append(option)}picker.append(group);
+ for(const [id,view] of Object.entries(scene.views)){if(!match(id))continue;const option=document.createElement('option');option.value=id;option.textContent=id==='aisle'?'Основной зал':view.label;group.append(option)}picker.append(group);
 }
 picker.onchange=e=>show(e.target.value);
 const diningReady=initDining(scene).then(controller=>{dining=controller;dining.setTable(bookingTable);return controller}).catch(error=>{console.error(error);status.textContent='Меню не загрузилось. Обновите страницу, чтобы повторить.';throw error});
