@@ -1,4 +1,4 @@
-import {createFloorplan} from './floorplan.js?v=d44e4bb7abfc';
+import {createFloorplan} from './floorplan.js?v=13';
 import {initDining} from './menu.js?v=12';
 import {hydrateIcons} from './icons.js?v=7ab166e6533f';
 import {project,screenUV,decodeIndex,indexAtUV} from './tour-space.js?v=24e11d644261';

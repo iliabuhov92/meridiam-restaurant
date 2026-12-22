@@ -1,0 +1,74 @@
+#floorplan[open]{--gold:#dcb97c;display:flex;flex-direction:column;box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(1200px,97vw);height:min(94dvh,980px);max-width:none;max-height:none;background:radial-gradient(ellipse at 30% 35%,#142b20,#081912 78%);padding:clamp(14px,2vw,28px);color:#fff1d6;border:1px solid #c9a56977;border-radius:32px 6px;overflow:auto;font:14px/1.4 system-ui;overscroll-behavior:contain}
+#floorplan *{box-sizing:border-box}
+#floorplan .panel-heading{display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;margin:0;border:0}
+#floorplan #plan-title{color:#fff1db;font:clamp(24px,3vw,40px)/1.1 Georgia;margin:0}
+#floorplan .panel-heading .eyebrow,#floorplan .plan-summary,#floorplan .map-location,#floorplan #map-table-note{display:none}
+#floorplan button{cursor:pointer;border:1px solid #b6a06c77;color:#f9ebd1;background:transparent;letter-spacing:0;font:500 14px/1.2 system-ui;border-radius:16px 4px;padding:10px 14px;min-height:38px;transition:background .2s}
+#floorplan button:disabled{opacity:.4;cursor:default}
+#floorplan button:hover,#floorplan button[aria-pressed=true]{background:#d4b78024;border-color:var(--gold)}
+#floorplan #close-plan,#floorplan #map-zoom,#floorplan #map-minus{display:grid;place-items:center;width:38px;height:38px;font-size:21px;border-radius:12px 3px;padding:0}
+#floorplan .plan-layout{display:grid;flex:1;min-height:400px;grid-template-columns:minmax(0,1fr) minmax(265px,30%);grid-template-rows:100%;padding:0;gap:2.6%}
+#floorplan .plan-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:6px;min-width:0}
+#floorplan #plan-zones,#floorplan .plan-map-footer{display:flex;align-items:center;gap:6px;justify-content:center;padding:0;margin:0;overflow:visible}
+#floorplan .plan-key{display:flex;gap:12px;margin-right:auto;font-size:12px;color:#d7cebb}
+#floorplan .plan-key i{display:inline-block;width:9px;height:9px;background:#fbd482;border-radius:50%;margin-right:5px}
+#floorplan .plan-key .legend-you{background:#84d6ed}
+#floorplan .map-scroll{overflow:auto;min-height:0;max-height:none;height:100%;background:none;border:0;scrollbar-width:thin;overscroll-behavior:contain}
+#floorplan #map{display:block;min-height:0;min-width:0;max-width:none;max-height:none;margin:auto;font-family:system-ui}
+#map text{pointer-events:none}
+#floorplan #map .zone-label{font-size:.4px;letter-spacing:.075px;font-weight:600;fill:#ffebc6}
+#floorplan #map .table-label{font-size:.43px;font-weight:600;letter-spacing:0}
+#map .table-top{transition:filter .22s,stroke .22s;filter:drop-shadow(0 .09px .08px #020703)}
+#map .table-target:hover .table-top,#map .table-target:focus-visible .table-top,#map .table-target[aria-pressed=true] .table-top,#map .lit-bar{stroke:#ffe2a4;stroke-width:.055;filter:drop-shadow(0 0 .16px #ffc755bb)}
+#floorplan .plan-aside{display:flex;flex-direction:column;justify-content:center;gap:10px;align-self:center;min-width:0;margin:0;padding:0;border:0}
+#floorplan .selected-table-card{display:block;width:100%;background:linear-gradient(145deg,#19332566,#0b1e15);border:1px solid var(--gold);border-radius:46px 6px;padding:clamp(14px,2vw,25px);text-align:center;margin:0;color:#fceac9}
+#floorplan .selected-table-card .eyebrow{font:11px system-ui;letter-spacing:.18em;color:#e0c794}
+#floorplan #map-table-name{font:clamp(30px,3.6vw,54px)/1.1 Georgia;margin:10px 0;color:#fff2d9}
+#floorplan #map-table-zone,#floorplan #map-table-seats{display:inline;font:14px system-ui;color:#f4e6c8;margin:0}
+#floorplan .seat-photo{height:clamp(90px,30dvh,340px);width:100%;margin:20px 0 10px;border:1px solid #caab73;border-radius:22px 4px;aspect-ratio:auto;background:#112016}
+#floorplan .seat-photo img{height:auto;max-width:none;min-height:100%}
+#floorplan #map-seat,#floorplan #map-book{display:block;width:100%;margin:12px 0 0;height:auto;padding:13px 4px;font-size:16px;border-color:#dfbd82}
+#floorplan #map-book{color:#22190c;background:linear-gradient(155deg,#f6daa2,#c89e5b);font-weight:600}
+#floorplan .source-plan{align-self:center;color:#c6b99d;font:12px system-ui;margin:0}
+@media(prefers-reduced-motion:no-preference){
+ #map .gold-route{animation:walk 1.4s linear infinite}
+ @keyframes walk{to{stroke-dashoffset:-.86}}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #floorplan[open]{width:100vw;height:100dvh;padding:12px 10px max(12px,env(safe-area-inset-bottom));border-radius:0}
+ #floorplan .plan-layout{grid-template-columns:100%;grid-template-rows:minmax(262px,1fr) auto;gap:12px;min-height:480px}
+ #floorplan #plan-zones{gap:3px;justify-content:space-between}
+ #floorplan #plan-zones button{font-size:clamp(10px,2.9vw,13px);padding:7px 4px;flex:auto;white-space:nowrap}
+ #floorplan .plan-key{font-size:10px;gap:6px}
+ #floorplan .plan-aside{display:block}
+ #floorplan .selected-table-card{display:grid;grid-template-columns:1fr 1fr;gap:4px 7px;padding:12px;border-radius:28px 5px;text-align:left;align-items:center}
+ #floorplan .selected-table-card .eyebrow,#floorplan .source-plan{display:none}
+ #floorplan .plan-photo{grid-row:1/4;grid-column:1}
+ #floorplan .seat-photo{height:clamp(74px,13dvh,130px);margin:0}
+ #floorplan #map-table-name{font-size:clamp(22px,6vw,30px);margin:0}
+ #floorplan #map-table-zone,#floorplan #map-table-seats{font-size:13px}
+ #floorplan #map-seat,#floorplan #map-book{font-size:clamp(12px,3.4vw,16px);margin:6px 0 0;padding:11px 1px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #floorplan[open]{padding:8px 14px;height:100dvh}
+ #floorplan .plan-layout{min-height:300px;grid-template-columns:minmax(0,1fr) 32%}
+ #floorplan #plan-zones button{font-size:11px;padding:5px}
+ #floorplan .selected-table-card{padding:10px;border-radius:22px 5px}
+ #floorplan .seat-photo{height:20dvh;margin:6px 0}
+ #floorplan .selected-table-card .eyebrow,#floorplan .source-plan{display:none}
+ #floorplan #map-seat,#floorplan #map-book{font-size:13px;margin-top:6px;padding:8px 0}
+}
+#floorplan .seat-photo img{height:320%;object-fit:cover;object-position:center;min-height:0}
+#floorplan #plan-zones button[aria-pressed=true]{color:#182419;background:#dfc28d}
+#floorplan .plan-aside{overflow:visible}
+#floorplan #map-table-seats:before{content:' · '}
+#floorplan .plan-photo .seat-photo img{object-position:var(--focus,50%) center}
+@media(max-width:760px) and (orientation:portrait){
+ #floorplan .selected-table-card{grid-template-rows:auto auto auto auto}
+ #floorplan #map-table-name{grid-area:1/2}
+ #floorplan #map-table-zone{grid-area:2/2}
+ #floorplan #map-table-seats{grid-area:3/2}
+ #floorplan #map-table-seats:before{content:none}
+ #floorplan #map-seat{grid-area:4/1}
+ #floorplan #map-book{grid-area:4/2}
+}

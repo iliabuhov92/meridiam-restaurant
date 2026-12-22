@@ -1,4 +1,4 @@
-import {createFloorplan} from '../panorama-tour/floorplan.js?v=d44e4bb7abfc';
+import {createFloorplan} from '../panorama-tour/floorplan.js?v=13';
 /* Preview page: shared panorama entry, independent menu and local demo reservations. */
 const $=s=>document.querySelector(s);
 history.scrollRestoration='auto';
@@ -8,7 +8,7 @@ let paused=reduced.matches,ready=false,failed=false,mode='home',entry=0,lastTrig
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
-const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=12',location.href);
+const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=13',location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
@@ -138,7 +138,7 @@ document.querySelectorAll('[data-book]').forEach(b=>b.addEventListener('click',(
 bookingDialog.querySelector('.booking-close').addEventListener('click',()=>bookingDialog.close());
 let selectedPlanTable='М07';
 function setupPlan(scene){
- createFloorplan(scene,()=> 'terrace',view=>openTour(view,$('#plan')),()=>selectedPlanTable,id=>{selectedPlanTable=id},id=>{
+ createFloorplan(scene,()=> 'aisle',view=>openTour(view,$('#plan')),()=>selectedPlanTable,id=>{selectedPlanTable=id},id=>{
   zone.value='all';guests.value='2';updateTables();table.value=id;receipt.hidden=true;openBooking();
  });
  const openPlan=$('#plan').onclick;
