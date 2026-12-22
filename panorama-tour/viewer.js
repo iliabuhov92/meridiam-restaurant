@@ -1,4 +1,4 @@
-import {createFloorplan} from './floorplan.js?v=13';
+import {createFloorplan} from './floorplan.js?v=14';
 import {initDining} from './menu.js?v=12';
 import {hydrateIcons} from './icons.js?v=7ab166e6533f';
 import {project,screenUV,decodeIndex,indexAtUV} from './tour-space.js?v=24e11d644261';
@@ -12,7 +12,8 @@ let dining=null,bookingTable='М07',hoveredTable=null,highlightTable=null,highli
 const cache=new Map(),loaded=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const tableIndex=id=>scene.tableIndex.indexOf(id);
 const preferredTable=()=>scene.views[current].table||scene.views[current].selectionTable||'М07';
-function selectBooking(id){if(!scene.tables.some(t=>t.id===id))return;bookingTable=id;canvas.dataset.selectedTable=id;dining?.setTable(id)}
+let selectionVersion=0;
+function selectBooking(id){selectionVersion++;if(!scene.tables.some(t=>t.id===id))return;bookingTable=id;canvas.dataset.selectedTable=id;dining?.setTable(id)}
 async function openTable(id){
  if(!scene.tables.some(t=>t.id===id))return;
  await diningReady;selectBooking(id);setHighlight(id);updateMap();dining.reserve();
@@ -207,10 +208,10 @@ function prepareNearby(name,token){
  },180);
 }
 async function show(name,{immediate=false}={}){
- if(!gl||!scene.views[name])return;const token=++request,requestedAt=performance.now();clearTimeout(prepareTimer);detailController?.abort();canvas.dataset.ready='false';canvas.dataset.requestedView=name;status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…';
+ if(!gl||!scene.views[name])return;const selectionAtStart=selectionVersion,token=++request,requestedAt=performance.now();clearTimeout(prepareTimer);detailController?.abort();canvas.dataset.ready='false';canvas.dataset.requestedView=name;status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…';
  try{
   const next=await load(name);if(token!==request){trimCache();return}
-  previous=active;oldAngles=[yaw,pitch];active=next;current=name;canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);selectBooking(preferredTable());
+  previous=active;oldAngles=[yaw,pitch];active=next;current=name;canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);if(selectionVersion===selectionAtStart&&!$('#floorplan').open&&!$('#details').open)selectBooking(preferredTable());
   const address=new URL(location.href);address.searchParams.set('view',name);address.searchParams.set('rev',scene.revision);history.replaceState(null,'',address);
   canvas.dataset.view=name;canvas.dataset.revision=scene.revision;canvas.dataset.panorama=scene.views[name].image;canvas.dataset.mask=scene.views[name].picking;
   ({yaw,pitch,fov}=viewPose(scene.views[name]));hoveredTable=highlightTable=null;highlightAmount=0;highlightRequest++;canvas.dataset.hoveredTable='';

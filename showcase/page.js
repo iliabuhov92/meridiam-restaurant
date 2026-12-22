@@ -1,4 +1,4 @@
-import {createFloorplan} from '../panorama-tour/floorplan.js?v=13';
+import {createFloorplan} from '../panorama-tour/floorplan.js?v=14';
 /* Preview page: shared panorama entry, independent menu and local demo reservations. */
 const $=s=>document.querySelector(s);
 history.scrollRestoration='auto';
@@ -8,7 +8,7 @@ let paused=reduced.matches,ready=false,failed=false,mode='home',entry=0,lastTrig
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
-const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=13',location.href);
+const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=14',location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
@@ -142,7 +142,7 @@ function setupPlan(scene){
   zone.value='all';guests.value='2';updateTables();table.value=id;receipt.hidden=true;openBooking();
  });
  const openPlan=$('#plan').onclick;
- $('#plan').onclick=()=>{window.dispatchEvent(new Event('meridiam:stop-scroll'));openPlan()};
+ $('#plan').onclick=()=>{window.dispatchEvent(new Event('meridiam:stop-scroll'));openPlan();startFrame()};
 }
 for(const dialog of [bookingDialog,$('#floorplan')])dialog.addEventListener('click',e=>{
  if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();

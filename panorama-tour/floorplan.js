@@ -7,7 +7,7 @@ export function createFloorplan(scene,getCurrent,onView,getSelected=()=> 'М07',
  photo.className='plan-photo';card.insertBefore(photo,$('#map-seat'));
  $('#map-seat').textContent='Вид из-за стола ↗';$('#map-book').textContent='Забронировать';
  $('#map-table-name').setAttribute('aria-live','polite');
- let photoId='',level=1,zoomFrame=0;
+ let photoId='',level=1,zoomFrame=0,warmTimer=0;
  const minus=document.createElement('button'),plus=$('#map-zoom');
  minus.textContent='−';minus.id='map-minus';minus.setAttribute('aria-label','Уменьшить план');minus.disabled=true;
  plus.before(minus);plus.textContent='+';plus.removeAttribute('aria-pressed');
@@ -112,7 +112,11 @@ export function createFloorplan(scene,getCurrent,onView,getSelected=()=> 'М07',
   $('#map-position').textContent=scene.views[getCurrent()].label;const table=scene.tables.find(t=>t.id===chosen);$('#map-table-name').textContent='Стол '+chosen;$('#map-table-zone').textContent=zoneFor(table);$('#map-table-seats').textContent=`до ${table.seats} гостей`;
   if(photoId!==chosen){
    photoId=chosen;
-   const angle=scene.views[scene.tableViews[chosen]].yaw;
+   const view=scene.views[scene.tableViews[chosen]],angle=view.yaw;
+   clearTimeout(warmTimer);
+   warmTimer=setTimeout(()=>{
+    const mask=new Image();mask.src=new URL(view.pickingFast||view.picking,import.meta.url).href;
+   },180);
    photo.style.setProperty('--focus',(((.5-angle/(2*Math.PI))%1+1)%1)*100+'%');
    seatPhoto(photo,scene,chosen,new URL('./',import.meta.url).href);
    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)card.animate([{opacity:.55,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
