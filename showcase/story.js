@@ -23,7 +23,7 @@ export function mountStory({isStatic}){
   chapters[5].parentElement.append(copy);mobileCopies.push(copy);
  }
  const mobilePanels=[...artboard.querySelectorAll('[data-mobile-scene]')];
- const backdrop=document.createElement('div');backdrop.className='mobile-backdrop';backdrop.setAttribute('aria-hidden','true');stage.prepend(backdrop);
+ const backdrop=stage.querySelector('.mobile-backdrop');
  let lastScene=-1,layoutDirty=true,layoutPasses=0,lastDesktopProgress=-1,lastMobileFrame='',mobileLayouts=[];
 
  const stops=[0,1.2,2.25,3.3,4.4,5.25];
@@ -184,7 +184,7 @@ export function mountStory({isStatic}){
  window.addEventListener('pageshow',()=>{if(!staticMode){measure();schedule()}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
  document.fonts?.ready.then(()=>{layoutDirty=true;schedule()});
- lastWidth=document.documentElement.clientWidth;configure();
+ lastWidth=document.documentElement.clientWidth;configure();root.classList.remove('story-opening');
  // Honor direct links after native targets have acquired their enhanced positions.
  if(location.hash&&[...ids,'process-design','process-features','process-launch'].includes(location.hash.slice(1)))requestAnimationFrame(()=>{document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});schedule()});
 }

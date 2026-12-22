@@ -142,3 +142,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .story-ready .feature-grid .feature-card.is-active{visibility:visible;opacity:1;transform:scale(2);transition-delay:0s}
 .story-ready .feature-book>div>span,.story-ready .feature-book em{font-size:10px}
 .story-ready .feature-book strong{font-size:12px}
+
+/* Same stage, image and crop as the first animated frame. */
+.story-opening .story-room{width:100%;height:100%}
+.story-opening .story-art>[data-art]:not(.story-room),
+.story-opening .story-hall,.story-opening .story-pin,
+.story-opening .mobile-visual,.story-opening .work-visual,
+.story-opening .mobile-work-nav{visibility:hidden}
+.story-opening .story-intro{opacity:1;pointer-events:auto}
