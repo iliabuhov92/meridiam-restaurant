@@ -48,7 +48,14 @@
 
 .communication:has(.phone-panel:not([hidden])) .contact-label{opacity:0}
 
-.touring .communication{bottom:148px;right:16px}
+.touring .communication{bottom:max(18px,env(safe-area-inset-bottom));right:3%}
+.touring .communication .contact-toggle{width:46px;height:46px}
+.touring .contact-rail{right:-9px;bottom:56px}
+@media(max-width:759px),(max-height:549px){
+ .touring .communication{right:16px}
+ .touring .communication .contact-toggle{width:44px;height:44px}
+ .touring .contact-rail{right:-10px}
+}
 .entering .communication{visibility:hidden}
 .communication .phone-panel{max-height:calc(100svh - 110px);overflow:auto}
 @media(max-height:559px){.communication .contact-rail button{width:40px;height:40px}.communication .phone-panel{bottom:0}}
