@@ -8,7 +8,7 @@ let paused=reduced.matches,ready=false,failed=false,mode='home',entry=0,lastTrig
 let frameStarted=false;
 function startFrame(){if(!frameStarted){frameStarted=true;frame.src=frame.dataset.src}}
 const post=(type,extra={})=>frame.contentWindow?.postMessage({type:'meridiam:'+type,...extra},location.origin);
-const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=16',location.href);
+const tourURL=view=>new URL('../panorama-tour/?view='+encodeURIComponent(view)+'&v=17',location.href);
 function syncMotion(){
  document.documentElement.classList.toggle('motion-paused',paused||reduced.matches);
  document.querySelectorAll('[data-motion]').forEach(b=>{b.setAttribute('aria-pressed',String(paused));b.setAttribute('aria-label',paused?'Включить анимацию':'Отключить анимацию');b.firstElementChild.textContent=paused?'▷':'Ⅱ'});
@@ -125,7 +125,7 @@ form.addEventListener('submit',e=>{
 $('#cancel-demo').addEventListener('click',()=>{if(!ownBookingId)return;try{localStorage.setItem(key,JSON.stringify(stored().filter(b=>b.id!==ownBookingId)));ownBookingId=null;receipt.querySelector(".seat-photo")?.remove();$('#cancel-demo').hidden=true;$('#receipt-message').textContent='Тестовая бронь отменена.';updateTables()}catch{$('#receipt-message').textContent='Не удалось отменить тестовую бронь: доступ к хранилищу ограничен.'}});
 window.addEventListener('storage',e=>{if(e.key===key)updateTables()});
 document.querySelectorAll('[data-book-zone]').forEach(b=>b.addEventListener('click',()=>{zone.value=b.dataset.bookZone;receipt.hidden=true;updateTables();openBooking()}));
-fetch('../panorama-tour/scene.json?v=12').then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()}).then(s=>{venue=s;tables=s.tables;updateTables();setupPlan(s)}).catch(()=>{availability.textContent='Не удалось загрузить столы. Обновите страницу или откройте план в прогулке.';confirm.disabled=true});
+fetch('../panorama-tour/scene.json?v=17').then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()}).then(s=>{venue=s;tables=s.tables;updateTables();setupPlan(s)}).catch(()=>{availability.textContent='Не удалось загрузить столы. Обновите страницу или откройте план в прогулке.';confirm.disabled=true});
 syncMotion();
 
 // The same architectural plan and table data as the tour; no parallel layout.

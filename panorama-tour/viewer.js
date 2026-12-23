@@ -7,15 +7,18 @@ hydrateIcons();
 const embeddedHome=new URLSearchParams(location.search).get('embed')==='home'&&parent!==window;
 document.documentElement.classList.toggle('embedded-tour',embeddedHome);
 const $=s=>document.querySelector(s),canvas=$('#view'),status=$('#status'),hotspot=$('#table-hotspot'),walkLayer=$('#walk-links');
-const scene=await fetch('scene.json?v=12',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()});
+const scene=await fetch('scene.json?v=17').then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()});
 const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
-let yaw=0,pitch=0,fov=1.35,current='aisle',active=null,previous=null,fade=1,request=0,oldAngles=[0,0];
+let yaw=0,pitch=0,fov=1.35,current='aisle',active=null,previous=null,fade=1,request=0,oldAngles=[0,0,1.35];
 let dining=null,bookingTable='М07',hoveredTable=null,highlightTable=null,highlightAmount=0,highlightRequest=0;
 const cache=new Map(),loaded=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const tableIndex=id=>scene.tableIndex.indexOf(id);
 const preferredTable=()=>scene.views[current].table||scene.views[current].selectionTable||'М07';
 let selectionVersion=0;
-function selectBooking(id){selectionVersion++;if(!scene.tables.some(t=>t.id===id))return;bookingTable=id;canvas.dataset.selectedTable=id;dining?.setTable(id)}
+function selectBooking(id){selectionVersion++;if(!scene.tables.some(t=>t.id===id))return;bookingTable=id;canvas.dataset.selectedTable=id;dining?.setTable(id);
+ const target=scene.tableViews?.[id];
+ if(target&&gl&&$('#floorplan').open)load(target,'high').then(trimCache).catch(()=>{});
+}
 async function openTable(id){
  if(!scene.tables.some(t=>t.id===id))return;
  await diningReady;selectBooking(id);setHighlight(id);updateMap();dining.reserve();
@@ -30,12 +33,12 @@ if(gl){
  gl.attachShader(program,compile(gl.FRAGMENT_SHADER,`precision highp float;
  varying vec2 uv;uniform sampler2D pano,oldPano,mask,lifeMask,windClean,windMask;
  uniform float lifeTime,lifeAmount,windAvailable;
- uniform float yaw,pitch,oldYaw,oldPitch,aspect,fov,fade,highlight,selectedIndex;uniform vec2 texel;
- vec2 sphere(float ya,float pi){vec3 d=normalize(vec3(uv.x*aspect*tan(fov*.5),uv.y*tan(fov*.5),-1.));float cp=cos(pi),sp=sin(pi);d=vec3(d.x,cp*d.y-sp*d.z,sp*d.y+cp*d.z);float cy=cos(ya),sy=sin(ya);d=vec3(cy*d.x+sy*d.z,d.y,-sy*d.x+cy*d.z);return vec2(fract(atan(d.x,-d.z)/6.2831853+.5),asin(clamp(d.y,-1.,1.))/3.14159265+.5);}
+ uniform float yaw,pitch,oldYaw,oldPitch,aspect,fov,oldFov,fade,highlight,selectedIndex;uniform vec2 texel;
+ vec2 sphere(float ya,float pi,float lens){vec3 d=normalize(vec3(uv.x*aspect*tan(lens*.5),uv.y*tan(lens*.5),-1.));float cp=cos(pi),sp=sin(pi);d=vec3(d.x,cp*d.y-sp*d.z,sp*d.y+cp*d.z);float cy=cos(ya),sy=sin(ya);d=vec3(cy*d.x+sy*d.z,d.y,-sy*d.x+cy*d.z);return vec2(fract(atan(d.x,-d.z)/6.2831853+.5),asin(clamp(d.y,-1.,1.))/3.14159265+.5);}
  float region(vec2 p){return (1.-step(.25,abs(floor(texture2D(mask,vec2(fract(p.x),clamp(p.y,0.,1.))).r*32.+.5)-selectedIndex)))*step(.5,selectedIndex);}
  vec2 windUV(vec2 p){return (p-vec2(.12,.20))/vec2(.26,.38);}
  vec2 windSample(vec2 p){vec2 q=windUV(p);float inside=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);return texture2D(windMask,clamp(q,0.,1.)).rg*inside;}
- void main(){vec2 p=sphere(yaw,pitch);vec3 col=texture2D(pano,p).rgb;
+ void main(){vec2 p=sphere(yaw,pitch,fov);vec3 col=texture2D(pano,p).rgb;
  if(lifeAmount>0.){
   vec3 detail=texture2D(lifeMask,p).rgb;
   if(windAvailable>.5){
@@ -68,11 +71,11 @@ if(gl){
  float blur=(4.*m+2.*(region(p+vec2(texel.x,0.))+region(p-vec2(texel.x,0.))+region(p+vec2(0.,texel.y))+region(p-vec2(0.,texel.y)))+region(p+texel)+region(p-texel)+region(p+vec2(texel.x,-texel.y))+region(p+vec2(-texel.x,texel.y)))/16.;
  float glow=max(0.,blur-m)*.24;col=mix(col,vec3(.88,.73,.51),(m*.045+glow)*highlight);
   }
- gl_FragColor=vec4(fade>=.999?col:mix(texture2D(oldPano,sphere(oldYaw,oldPitch)).rgb,col,fade),1.);}`));
+ gl_FragColor=vec4(fade>=.999?col:mix(texture2D(oldPano,sphere(oldYaw,oldPitch,oldFov)).rgb,col,fade),1.);}`));
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
  const pos=gl.getAttribLocation(program,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
- for(const k of ['pano','oldPano','mask','yaw','pitch','oldYaw','oldPitch','aspect','fov','fade','highlight','selectedIndex','texel','lifeMask','lifeTime','lifeAmount','windClean','windMask','windAvailable'])uniforms[k]=gl.getUniformLocation(program,k);
+ for(const k of ['pano','oldPano','mask','yaw','pitch','oldYaw','oldPitch','aspect','fov','oldFov','fade','highlight','selectedIndex','texel','lifeMask','lifeTime','lifeAmount','windClean','windMask','windAvailable'])uniforms[k]=gl.getUniformLocation(program,k);
  const empty=document.createElement('canvas');empty.width=empty.height=1;lifeTexture=texture(empty);windCleanTexture=texture(empty);windMaskTexture=texture(empty);
 }else status.textContent='Панорамный обзор недоступен. Выберите стол на плане зала.';
 // Keep the terrace opening in the mobile field of view on entry.
@@ -111,7 +114,7 @@ function draw(){
  const ratio=Math.min(devicePixelRatio,2),w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  gl.viewport(0,0,w,h);gl.useProgram(program);
- for(const [k,v] of Object.entries({yaw,pitch,oldYaw:oldAngles[0],oldPitch:oldAngles[1],aspect:w/h,fov:fov*(1-(reduced.matches?0:.047*Math.sin(Math.PI*fade))),fade,lifeTime:lifeClock,windAvailable:windReady?1:0,lifeAmount:embeddedHome&&current==='terrace'?lifeStrength:0,highlight:highlightAmount,selectedIndex:highlightTable?tableIndex(highlightTable):0}))gl.uniform1f(uniforms[k],v);
+ for(const [k,v] of Object.entries({yaw,pitch,oldYaw:oldAngles[0],oldPitch:oldAngles[1],aspect:w/h,oldFov:oldAngles[2]*(1-.05*fade),fov:fov*(1+.035*(1-fade)),fade,lifeTime:lifeClock,windAvailable:windReady?1:0,lifeAmount:embeddedHome&&current==='terrace'?lifeStrength:0,highlight:highlightAmount,selectedIndex:highlightTable?tableIndex(highlightTable):0}))gl.uniform1f(uniforms[k],v);
  for(const [unit,key,tex] of [[0,'pano',active.texture],[1,'oldPano',(previous||active).texture],[2,'mask',active.mask],[3,'lifeMask',lifeTexture],[4,'windClean',windCleanTexture],[5,'windMask',windMaskTexture]]){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(uniforms[key],unit)}
  gl.uniform2f(uniforms.texel,2/active.maskWidth,2/active.maskHeight);gl.drawArrays(gl.TRIANGLES,0,6);if(!document.documentElement.classList.contains('embedded-preview')){arrows.draw(yaw,pitch,fov,fade,bookingTable);marker();drawTerraceTables()}
 }
@@ -167,6 +170,12 @@ async function load(name,priority='high'){
  })();cache.set(key,promise);try{return await promise}catch(e){cache.delete(key);throw e}
 }
 function trimCache(){
+ // Only the two visible panoramas need full resolution during a handoff.
+ for(const entry of loaded.values()){
+  if(entry===active||entry===previous||!entry.previewTexture)continue;
+  gl.deleteTexture(entry.texture);
+  entry.texture=entry.previewTexture;entry.previewTexture=null;entry.full=false;
+ }
  for(const key of cache.keys()){
   if(cache.size<=6)break;
   const entry=loaded.get(key);
@@ -174,48 +183,63 @@ function trimCache(){
  }
  canvas.dataset.cachedViews=loaded.size;
 }
-let prepareTimer=0,detailController=null;
+let statusTimer=0,detailController=null;
 async function improveDetail(name,entry){
  if(entry.full||entry.upgrading||loaded.get(entry.key)!==entry)return;
  entry.upgrading=true;
  try{
   detailController=new AbortController();
-  const im=await decodeImage(scene.views[name].image,'low',detailController.signal);
-  if(detailController?.signal.aborted||loaded.get(entry.key)!==entry)return;
-  const old=entry.texture;entry.texture=texture(im);entry.full=true;gl.deleteTexture(old);
+  const controller=detailController;
+  const im=await decodeImage(scene.views[name].image,'low',controller.signal);
+  // Keep large texture uploads out of the camera animation.
+  while(fade<1&&!controller.signal.aborted)await new Promise(requestAnimationFrame);
+  if(controller.signal.aborted||entry!==active||loaded.get(entry.key)!==entry)return;
+  const old=entry.texture;entry.texture=texture(im);entry.full=true;entry.previewTexture=old;
   if(active===entry){canvas.dataset.detail='full';draw()}
  }catch{/* The preview remains usable; a later visit can retry full detail. */}
  finally{entry.upgrading=false}
 }
 function prepareNearby(name,token){
- clearTimeout(prepareTimer);
- prepareTimer=setTimeout(()=>{
-  if(token!==request||name!==current)return;
-  const entry=active;
-  const targets=directions(scene,name).map(l=>l.target);
-  const worker=async()=>{while(targets.length){
-   const target=targets.shift();
-   if(token!==request||document.hidden)break;
-   try{await load(target,'low');trimCache()}catch{/* Navigation itself retries a failed warm-up. */}
+ const entry=active;
+ const targets=new Set(directions(scene,name).map(l=>l.target));
+ if(name==='terrace'||name==='aisle')targets.add('seat');
+ if(navigator.connection?.saveData){improveDetail(name,entry);return}
+ const queue=[...targets].filter(target=>scene.views[target]?.preview);
+ const worker=async()=>{
+  while(queue.length&&token===request&&!document.hidden){
+   const target=queue.shift();
+   try{await load(target,'low');trimCache()}catch{/* Retry on demand. */}
   }
-  };
-  Promise.all([worker(),worker()]).then(()=>{if(token===request&&name===current)improveDetail(name,entry)});
-
- },180);
+ };
+ Promise.all([worker(),worker()]).then(()=>{
+  if(token===request&&entry===active)improveDetail(name,entry);
+ });
+}
+function finishTransition(started){
+ previous=null;trimCache();canvas.dataset.ready='true';
+ canvas.dataset.transitionMs=Math.round(performance.now()-started);
 }
 async function show(name,{immediate=false}={}){
- if(!gl||!scene.views[name])return;const selectionAtStart=selectionVersion,token=++request,requestedAt=performance.now();clearTimeout(prepareTimer);detailController?.abort();canvas.dataset.ready='false';canvas.dataset.requestedView=name;delete status.dataset.waiting;status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…';
+ if(!gl||!scene.views[name])return;const selectionAtStart=selectionVersion,token=++request,requestedAt=performance.now();clearTimeout(statusTimer);detailController?.abort();canvas.dataset.ready='false';canvas.dataset.requestedView=name;delete status.dataset.waiting;status.textContent='';
+ statusTimer=setTimeout(()=>{if(token===request)status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…'},180);
  try{
   const next=await load(name);if(token!==request){trimCache();return}
-  previous=active;oldAngles=[yaw,pitch];active=next;current=name;canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);if(selectionVersion===selectionAtStart&&!$('#floorplan').open&&!$('#details').open)selectBooking(preferredTable());
+  clearTimeout(statusTimer);previous=active;oldAngles=[yaw,pitch,fov];active=next;current=name;canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);if(selectionVersion===selectionAtStart&&!$('#floorplan').open&&!$('#details').open)selectBooking(preferredTable());
   const address=new URL(location.href);address.searchParams.set('view',name);address.searchParams.set('rev',scene.revision);history.replaceState(null,'',address);
   canvas.dataset.view=name;canvas.dataset.revision=scene.revision;canvas.dataset.panorama=scene.views[name].image;canvas.dataset.mask=scene.views[name].picking;
   ({yaw,pitch,fov}=viewPose(scene.views[name]));hoveredTable=highlightTable=null;highlightAmount=0;highlightRequest++;canvas.dataset.hoveredTable='';
   fade=previous&&!reduced.matches&&!immediate?0:1;$('#point').textContent=scene.views[name].label;$('#viewpoint').value=name;status.textContent=next.pickFailed?'Для выбора стола откройте план зала.':'';updateMap();arrows.build(name);draw();
-  const start=performance.now();function animate(now){if(token!==request)return;const t=Math.min(1,(now-start)/570);fade=t*t*(3-2*t);draw();if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}}
-  canvas.dataset.ready='false';if(fade<1)requestAnimationFrame(animate);else{previous=null;trimCache();canvas.dataset.ready='true';canvas.dataset.transitionMs=Math.round(performance.now()-requestedAt);prepareNearby(name,token)}
+  const start=performance.now();
+  function animate(now){
+   if(token!==request)return;
+   const t=Math.max(0,Math.min(1,(now-start)/570));
+   fade=t*t*t*(10+t*(6*t-15));draw();
+   if(t<1)requestAnimationFrame(animate);else finishTransition(requestedAt);
+  }
+  if(fade<1)requestAnimationFrame(animate);else finishTransition(requestedAt);
+  prepareNearby(name,token);
   if(embeddedHome)parent.postMessage({type:'meridiam:view',view:name},location.origin);
- }catch(e){if(token===request){fade=1;previous=null;canvas.dataset.ready=String(!!active);draw();$('#viewpoint').value=current;status.textContent='Не удалось открыть обзор. Выберите нужный вид ещё раз.'}console.error(e)}
+ }catch(e){if(token===request){clearTimeout(statusTimer);fade=1;previous=null;canvas.dataset.ready=String(!!active);draw();$('#viewpoint').value=current;status.textContent='Не удалось открыть обзор. Выберите нужный вид ещё раз.'}console.error(e)}
 }
 const pointers=new Map();let startPoint,dragged=false,pinch=0;
 canvas.addEventListener('pointerdown',e=>{
