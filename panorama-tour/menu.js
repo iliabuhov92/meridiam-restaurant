@@ -1,6 +1,7 @@
 import {icon} from './icons.js?v=7ab166e6533f';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 import {dishArt,bindDishes,seatPhoto} from './dish-card.js?v=12';
+import {invitation} from './experience.js?v=18';
 export async function initDining(scene){
  const {tables,zones}=scene;bindDishes(document.querySelector('#menu-dishes'),()=>data.dishes);
  const $=s=>document.querySelector(s),embedded=document.querySelector('#dining-data');const data=embedded?JSON.parse(embedded.textContent):await fetch('menu.json?v=12',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Menu unavailable');return r.json()});
@@ -45,11 +46,16 @@ export async function initDining(scene){
  for(const dialog of [menu,details,$('#floorplan')])dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
  date.oninput=time.onchange=updateOrder;
  $('#cancel-demo-booking').onclick=()=>{try{localStorage.setItem('meridiam-photo-bookings',JSON.stringify(bookings().filter(b=>b.id!==ownBookingId)));ownBookingId=null;$('#cancel-demo-booking').hidden=true;$('#receipt').textContent='Тестовая бронь отменена.';updateOrder()}catch{$('#receipt').textContent='Не удалось отменить тестовую бронь.'}};
- $('#reservation').onsubmit=e=>{e.preventDefault();if(!available()||!$('#reservation').reportValidity())return;const b={id:crypto.randomUUID(),table:selectedTable.id,date:date.value,time:time.value,guests:Number(guests.value),preorder:Object.fromEntries([...order].filter(([,n])=>n>0))};const all=bookings();all.push(b);try{localStorage.setItem('meridiam-photo-bookings',JSON.stringify(all))}catch{$('#receipt').textContent='Браузер не сохранил тестовую бронь. Проверьте разрешение на локальное хранение.';return}ownBookingId=b.id;$('#cancel-demo-booking').hidden=false;$('#receipt').textContent='Тестовая бронь: '+selectedTable.id+' · '+date.value.split('-').reverse().join('.')+' · '+time.value+' · гостей '+guests.value+'. '+data.dishes.filter(d=>order.get(d.id)).map(d=>d.name+' × '+order.get(d.id)).join(', ');seatPhoto($('#receipt'),scene,b.table,'');updateOrder()};
+ $('#reservation').onsubmit=e=>{e.preventDefault();if(!available()||!$('#reservation').reportValidity())return;const b={id:crypto.randomUUID(),table:selectedTable.id,date:date.value,time:time.value,guests:Number(guests.value),preorder:Object.fromEntries([...order].filter(([,n])=>n>0))};const all=bookings();all.push(b);try{localStorage.setItem('meridiam-photo-bookings',JSON.stringify(all))}catch{$('#receipt').textContent='Браузер не сохранил тестовую бронь. Проверьте разрешение на локальное хранение.';return}ownBookingId=b.id;$('#cancel-demo-booking').hidden=false;$('#receipt').textContent='Тестовая бронь: '+selectedTable.id+' · '+date.value.split('-').reverse().join('.')+' · '+time.value+' · гостей '+guests.value+'. '+data.dishes.filter(d=>order.get(d.id)).map(d=>d.name+' × '+order.get(d.id)).join(', ');seatPhoto($('#receipt'),scene,b.table,'');updateOrder();
+ details.close();
+ invitation(scene,b,data.dishes.filter(d=>order.get(d.id)).map(d=>d.name+' × '+order.get(d.id)),$('#cancel-demo-booking'),()=>{
+  if(parent!==window&&new URLSearchParams(location.search).get('embed')==='home')parent.postMessage({type:'meridiam:discuss'},location.origin);
+  else location.assign('../showcase/?v=18#contact');
+ })};
  function setTable(id){
   const next=tables.find(t=>t.id===id);if(!next)return;const changed=selectedTable.id!==id;selectedTable=next;details.dataset.table=id;
   const count=Math.min(Number(guests.value)||2,next.seats);guests.replaceChildren();for(let n=1;n<=next.seats;n++){const option=document.createElement('option');option.value=n;option.textContent=n;guests.append(option)}guests.value=count;
-  $('#reservation-title').textContent='Стол '+id;const zone=zones.find(z=>next.plan[0]>=z.bounds[0]&&next.plan[0]<=z.bounds[2]&&next.plan[1]>=z.bounds[1]&&next.plan[1]<=z.bounds[3]);$('#reservation-location').textContent=(zone?.label||'')+' · до '+next.seats+' гостей';if(changed)$('#receipt').textContent='';renderOrder();updateOrder();
+  $('#reservation-title').textContent='Стол '+id;const zone=zones.find(z=>next.plan[0]>=z.bounds[0]&&next.plan[0]<=z.bounds[2]&&next.plan[1]>=z.bounds[1]&&next.plan[1]<=z.bounds[3]);$('#reservation-location').textContent=(zone?.label||'')+' · до '+next.seats+' гостей';if(changed){$('#receipt').textContent='';$('#cancel-demo-booking').hidden=true;}renderOrder();updateOrder();
  }
  renderMenu();renderOrder();updateOrder();return {setTable,reserve};
 }

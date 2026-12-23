@@ -1,0 +1,28 @@
+#sound,#seat-invite,#tour-offer{position:fixed;z-index:6;background:#10221bf2;border:1px solid #edd4a575;color:#fff3dd;box-shadow:0 5px 22px #0003;font:500 14px system-ui;letter-spacing:normal;pointer-events:auto}
+#sound{top:calc(max(16px,env(safe-area-inset-top)) + 54px);left:3%;border-radius:50%;width:44px;height:44px;min-width:0;padding:0;display:grid;place-items:center}
+#sound svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;width:21px}
+#sound[aria-pressed=true]{color:#10221b;background:#edd4a5}
+#sound[aria-pressed=true] .muted-line,#sound[aria-pressed=false] .waves,.embedded-preview #sound,.embedded-preview #seat-invite,#seat-invite[hidden],#tour-offer[hidden]{display:none}
+#seat-invite,#tour-offer{left:50%;transform:translateX(-50%);border-radius:23px 6px;padding:5px 7px 5px 16px;display:flex;gap:12px;align-items:center;white-space:nowrap}
+#seat-invite{top:calc(max(16px,env(safe-area-inset-top)) + 58px)}
+#seat-invite button,#tour-offer button{padding:0 10px;min-width:32px;min-height:40px;font:inherit;background:none;color:#f1d3a2;border:0;box-shadow:none}
+#seat-invite button:last-child,#tour-offer button:last-child{font-size:20px}
+#tour-offer{bottom:calc(84px + env(safe-area-inset-bottom));z-index:20}
+#tour-offer button:first-child{padding:0}
+#evening{position:fixed;inset:0;margin:auto;padding:0;width:min(440px,94vw);max-width:94vw;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:30px 6px;background:#14231c;color:#f9efdc;border:1px solid #dbbd865e;box-shadow:0 18px 65px #0006;font:14px/1.45 system-ui;text-align:left}
+#evening::backdrop{background:#040906bc}
+#evening .seat-photo{position:relative;overflow:hidden;width:100%;height:clamp(86px,20dvh,175px);margin:0;border-radius:0}
+#evening .seat-photo img{position:absolute;width:320%;max-width:none;height:320%;object-fit:cover}
+#evening .evening-info{padding:20px clamp(18px,5vw,30px) 26px}
+#evening small,#evening dt{font:11px system-ui;letter-spacing:.12em;color:#d6bb8e}
+#evening h2{font:normal 36px Georgia;margin:6px 0;color:inherit}
+#evening p{margin:6px 0;color:#dddccd;font:14px/1.42 system-ui}
+#evening dl{margin:16px 0;display:flex;justify-content:space-between;border-block:1px solid #d6bb8e55;padding:12px 0}
+#evening dd{margin:4px 0 0;font:22px Georgia}
+#evening button{min-height:44px;font:500 14px system-ui;cursor:pointer;color:#efd09f;background:transparent;border:0;padding:0}
+#evening .dismiss{position:absolute;right:12px;top:12px;border-radius:50%;width:44px;background:#10221be6;font-size:24px}
+#evening section{border-top:1px solid #d6bb8e55;padding-top:15px;margin-top:6px}
+#evening strong{font:22px Georgia}
+#evening .discuss{background:#e5c694;border-radius:20px 5px;color:#10221b;width:100%;margin-top:8px}
+@media(max-width:440px){#seat-invite{left:auto;right:3%;transform:none;gap:2px;font-size:13px;padding-left:10px}#tour-offer{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){#evening[open],#seat-invite:not([hidden]){animation:welcome-in .38s ease-out}@keyframes welcome-in{from{opacity:0;translate:0 10px}}}

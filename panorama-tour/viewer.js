@@ -1,14 +1,19 @@
 import {navigation,directions} from './navigation.js?v=16';
 import {createFloorplan} from './floorplan.js?v=14';
-import {initDining} from './menu.js?v=12';
+import {initDining} from './menu.js?v=18';
 import {hydrateIcons} from './icons.js?v=7ab166e6533f';
 import {project,screenUV,decodeIndex,indexAtUV} from './tour-space.js?v=24e11d644261';
+import {ambience} from './experience.js?v=18';
 hydrateIcons();
+const soundView=ambience(),invite=document.querySelector('#seat-invite');
+invite.querySelector('button').onclick=()=>{invite.hidden=true;document.querySelector('#menu').click()};
+invite.lastElementChild.onclick=()=>{invite.hidden=true};
 const embeddedHome=new URLSearchParams(location.search).get('embed')==='home'&&parent!==window;
 document.documentElement.classList.toggle('embedded-tour',embeddedHome);
 const $=s=>document.querySelector(s),canvas=$('#view'),status=$('#status'),hotspot=$('#table-hotspot'),walkLayer=$('#walk-links');
 const scene=await fetch('scene.json?v=17').then(r=>{if(!r.ok)throw Error('Scene unavailable');return r.json()});
 const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
+let seating=false;
 let yaw=0,pitch=0,fov=1.35,current='aisle',active=null,previous=null,fade=1,request=0,oldAngles=[0,0,1.35];
 let dining=null,bookingTable='М07',hoveredTable=null,highlightTable=null,highlightAmount=0,highlightRequest=0;
 const cache=new Map(),loaded=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,10 +25,15 @@ function selectBooking(id){selectionVersion++;if(!scene.tables.some(t=>t.id===id
  if(target&&gl&&$('#floorplan').open)load(target,'high').then(trimCache).catch(()=>{});
 }
 async function openTable(id){
+ const target=scene.tableViews?.[id];
+ if(!gl||!target||current===target)return reserveTable(id);
+ selectBooking(id);updateMap();await show(target);
+}
+async function reserveTable(id){
  if(!scene.tables.some(t=>t.id===id))return;
  await diningReady;selectBooking(id);setHighlight(id);updateMap();dining.reserve();
 }
-const updateMap=createFloorplan(scene,()=>current,id=>show(id),()=>bookingTable,selectBooking,openTable);
+const updateMap=createFloorplan(scene,()=>current,id=>show(id),()=>bookingTable,selectBooking,reserveTable);
 let program,uniforms={},lifeTexture=null,windCleanTexture=null,windMaskTexture=null,windReady=false,lifeClock=0,lifeStrength=0;
 function setHomeLife(time,strength){lifeClock=time;lifeStrength=strength;canvas.dataset.lifeTime=time.toFixed(3);canvas.dataset.lifeStrength=strength.toFixed(3)}
 if(gl){
@@ -104,7 +114,7 @@ function drawTerraceTables(){
  const bottom=$('.tour-controls').getBoundingClientRect().top-34,used=[];
  for(const {table,button} of terraceButtons){
   const p=projected([...table.world,.80]);
-  button.hidden=current!=='terrace'||arrows.covered(p.x,p.y)||fade<1||p.depth<=0||p.x<32||p.x>innerWidth-32||p.y<85||p.y>bottom||pickedIndex(p.x,p.y)!==tableIndex(table.id)||used.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<64);
+  button.hidden=current!=='terrace'||arrows.covered(p.x,p.y)||fade<1||p.depth<=0||p.x<32||p.x>innerWidth-32||p.y<85||(p.x<innerWidth*.03+78&&p.y<156)||p.y>bottom||pickedIndex(p.x,p.y)!==tableIndex(table.id)||used.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<64);
   if(!button.hidden){used.push(p);button.style.left=p.x+'px';button.style.top=p.y+'px'}
  }
 }
@@ -114,7 +124,7 @@ function draw(){
  const ratio=Math.min(devicePixelRatio,2),w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  gl.viewport(0,0,w,h);gl.useProgram(program);
- for(const [k,v] of Object.entries({yaw,pitch,oldYaw:oldAngles[0],oldPitch:oldAngles[1],aspect:w/h,oldFov:oldAngles[2]*(1-.05*fade),fov:fov*(1+.035*(1-fade)),fade,lifeTime:lifeClock,windAvailable:windReady?1:0,lifeAmount:embeddedHome&&current==='terrace'?lifeStrength:0,highlight:highlightAmount,selectedIndex:highlightTable?tableIndex(highlightTable):0}))gl.uniform1f(uniforms[k],v);
+ for(const [k,v] of Object.entries({yaw,pitch:pitch+(seating ? .105*(1-fade):0),oldYaw:oldAngles[0],oldPitch:oldAngles[1]-(seating ? .07*fade:0),aspect:w/h,oldFov:oldAngles[2]*(1-(seating ? .16:.05)*fade),fov:fov*(1+(seating ? .1:.035)*(1-fade)),fade,lifeTime:lifeClock,windAvailable:windReady?1:0,lifeAmount:embeddedHome&&current==='terrace'?lifeStrength:0,highlight:highlightAmount,selectedIndex:highlightTable?tableIndex(highlightTable):0}))gl.uniform1f(uniforms[k],v);
  for(const [unit,key,tex] of [[0,'pano',active.texture],[1,'oldPano',(previous||active).texture],[2,'mask',active.mask],[3,'lifeMask',lifeTexture],[4,'windClean',windCleanTexture],[5,'windMask',windMaskTexture]]){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(uniforms[key],unit)}
  gl.uniform2f(uniforms.texel,2/active.maskWidth,2/active.maskHeight);gl.drawArrays(gl.TRIANGLES,0,6);if(!document.documentElement.classList.contains('embedded-preview')){arrows.draw(yaw,pitch,fov,fade,bookingTable);marker();drawTerraceTables()}
 }
@@ -154,12 +164,13 @@ async function load(name,priority='high'){
   loaded.set(key,entry);
   entry.pickingReady=mask.then(map=>{
   if(loaded.get(key)!==entry)return;
-  c.width=map.width;c.height=map.height;
-  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(map,0,0);
+  // Use a compact ID map even when a seat only ships a full-size mask.
+  c.width=Math.min(2048,map.width);c.height=Math.round(map.height*c.width/map.width);
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(map,0,0,c.width,c.height);
   const rgba=ctx.getImageData(0,0,c.width,c.height).data,ids=new Uint8Array(c.width*c.height);
   for(let i=0;i<ids.length;i++)ids[i]=decodeIndex(rgba[i*4]);
   const old=entry.mask;
-  Object.assign(entry,{mask:texture(map,true),maskWidth:c.width,maskHeight:c.height,ids});
+  Object.assign(entry,{mask:texture(c,true),maskWidth:c.width,maskHeight:c.height,ids});
   gl.deleteTexture(old);c.width=c.height=0;
   if(entry===active){
    if(status.dataset.waiting===key){status.textContent='';delete status.dataset.waiting}
@@ -216,7 +227,11 @@ function prepareNearby(name,token){
  });
 }
 function finishTransition(started){
- previous=null;trimCache();canvas.dataset.ready='true';
+ previous=null;trimCache();
+ const table=scene.views[current].table;
+ invite.hidden=!table;
+ if(table)invite.firstElementChild.textContent='Стол '+table;
+ canvas.dataset.ready='true';
  canvas.dataset.transitionMs=Math.round(performance.now()-started);
 }
 async function show(name,{immediate=false}={}){
@@ -224,7 +239,7 @@ async function show(name,{immediate=false}={}){
  statusTimer=setTimeout(()=>{if(token===request)status.textContent='Открываем '+scene.views[name].label.toLowerCase()+'…'},180);
  try{
   const next=await load(name);if(token!==request){trimCache();return}
-  clearTimeout(statusTimer);previous=active;oldAngles=[yaw,pitch,fov];active=next;current=name;canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);if(selectionVersion===selectionAtStart&&!$('#floorplan').open&&!$('#details').open)selectBooking(preferredTable());
+  clearTimeout(statusTimer);previous=active;oldAngles=[yaw,pitch,fov];active=next;current=name;invite.hidden=true;seating=!!scene.views[name].table;soundView(name);canvas.dataset.detail=next.full?'full':'preview';canvas.dataset.loadMs=Math.round(performance.now()-requestedAt);if(selectionVersion===selectionAtStart&&!$('#floorplan').open&&!$('#details').open)selectBooking(preferredTable());
   const address=new URL(location.href);address.searchParams.set('view',name);address.searchParams.set('rev',scene.revision);history.replaceState(null,'',address);
   canvas.dataset.view=name;canvas.dataset.revision=scene.revision;canvas.dataset.panorama=scene.views[name].image;canvas.dataset.mask=scene.views[name].picking;
   ({yaw,pitch,fov}=viewPose(scene.views[name]));hoveredTable=highlightTable=null;highlightAmount=0;highlightRequest++;canvas.dataset.hoveredTable='';
@@ -232,7 +247,7 @@ async function show(name,{immediate=false}={}){
   const start=performance.now();
   function animate(now){
    if(token!==request)return;
-   const t=Math.max(0,Math.min(1,(now-start)/570));
+   const t=Math.max(0,Math.min(1,(now-start)/(seating?870:570)));
    fade=t*t*t*(10+t*(6*t-15));draw();
    if(t<1)requestAnimationFrame(animate);else finishTransition(requestedAt);
   }
