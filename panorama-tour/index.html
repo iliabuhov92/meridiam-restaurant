@@ -19,6 +19,20 @@
 }
 @media(max-width:380px){.touring .view-picker{max-width:calc(94vw - 161px)}}
 @media(max-width:380px){body.touring>header a{font-size:clamp(12px,4vw,15px);letter-spacing:.1em}}
+/* WebKit needs a definite height to allocate space for the dish list. */
+#menu-panel{height:calc(100vh - 64px);height:calc(100dvh - 64px)}
+#menu-panel .menu-body{flex:1 1 auto;min-height:0}
+#menu-panel .menu-results{min-width:0;overscroll-behavior:contain}
+#menu-panel :is(.menu-bottom,.menu-note,#menu-search-wrap){flex:none}
+@media(max-width:700px){
+ #menu-panel{height:calc(100vh - 16px);height:calc(100dvh - 16px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ #menu-panel .menu-results{flex:1 1 auto;max-height:none;min-height:0}
+}
+@media(max-height:520px){
+ #menu-panel{overflow-y:auto;overscroll-behavior:contain}
+ #menu-panel .menu-body{flex:none;overflow:visible}
+ #menu-panel .menu-results{overflow:visible;max-height:none}
+}
 </style><link rel="stylesheet" href="../assets/wordmark.css?v=22"></head>
 <body data-ui-revision="20261214-terrace-entry-2">
   <button id="sound" aria-label="Включить звуки ресторана" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="muted-line" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -41,7 +55,7 @@
   </footer>
 
   <dialog id="menu-panel" aria-labelledby="menu-title">
-    <div class="panel-heading"><div><p class="eyebrow">MERIDIAM RESTAURANT</p><h1 id="menu-title">Меню</h1></div><div class="panel-tools"><a class="icon-button pdf-link" href="menu.pdf?v=12" download="Меню-Меридиам.pdf" aria-label="Скачать меню в PDF"><span data-icon="download"></span><span>PDF</span></a><button class="icon-button" id="search-toggle" aria-label="Поиск по меню" aria-expanded="false"><span data-icon="search"></span></button><button class="icon-button" id="close-menu" aria-label="Закрыть меню"><span data-icon="close"></span></button></div></div>
+    <div class="panel-heading"><div><p class="eyebrow">MERIDIAM RESTAURANT</p><h1 id="menu-title" tabindex="-1" autofocus>Меню</h1></div><div class="panel-tools"><a class="icon-button pdf-link" href="menu.pdf?v=12" download="Меню-Меридиам.pdf" aria-label="Скачать меню в PDF"><span data-icon="download"></span><span>PDF</span></a><button class="icon-button" id="search-toggle" aria-label="Поиск по меню" aria-expanded="false"><span data-icon="search"></span></button><button class="icon-button" id="close-menu" aria-label="Закрыть меню"><span data-icon="close"></span></button></div></div>
     <div id="menu-search-wrap" hidden><label class="search-box"><span data-icon="search"></span><input id="menu-search" type="search" placeholder="Название блюда или ингредиент" aria-label="Поиск блюда"></label></div>
     <div class="menu-body"><nav id="menu-categories" aria-label="Категории меню"></nav><section class="menu-results" aria-label="Блюда"><div class="menu-list-heading"><span id="menu-section">Все блюда</span><span id="menu-result-count"></span></div><div id="menu-dishes"></div></section></div>
     <div class="menu-bottom"><div><span class="eyebrow">ВАШ ПРЕДЗАКАЗ</span><p id="menu-total" aria-live="polite">0 ₽</p><span id="order-caption">Добавьте блюда к вашему вечеру</span></div><button id="menu-reserve" class="primary-button">К бронированию<span data-icon="arrow"></span></button></div>
