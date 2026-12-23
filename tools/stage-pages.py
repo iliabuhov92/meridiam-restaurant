@@ -24,6 +24,9 @@ for folder in FOLDERS:
         target = OUT / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
+# Ship only the three compressed soundscapes used in the tour.
+for track in ('room.mp3', 'lake.mp3', 'street.mp3'):
+    shutil.copy2(ROOT / 'panorama-tour' / track, OUT / 'panorama-tour' / track)
 (OUT / '.nojekyll').touch()
 
 class References(HTMLParser):

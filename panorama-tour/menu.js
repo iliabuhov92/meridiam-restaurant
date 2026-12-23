@@ -1,7 +1,7 @@
 import {icon} from './icons.js?v=7ab166e6533f';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 import {dishArt,bindDishes,seatPhoto} from './dish-card.js?v=12';
-import {invitation} from './experience.js?v=18';
+import {invitation} from './experience.js?v=19';
 export async function initDining(scene){
  const {tables,zones}=scene;bindDishes(document.querySelector('#menu-dishes'),()=>data.dishes);
  const $=s=>document.querySelector(s),embedded=document.querySelector('#dining-data');const data=embedded?JSON.parse(embedded.textContent):await fetch('menu.json?v=12',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Menu unavailable');return r.json()});
@@ -50,7 +50,7 @@ export async function initDining(scene){
  details.close();
  invitation(scene,b,data.dishes.filter(d=>order.get(d.id)).map(d=>d.name+' × '+order.get(d.id)),$('#cancel-demo-booking'),()=>{
   if(parent!==window&&new URLSearchParams(location.search).get('embed')==='home')parent.postMessage({type:'meridiam:discuss'},location.origin);
-  else location.assign('../showcase/?v=18#contact');
+  else location.assign('../showcase/?v=19#contact');
  })};
  function setTable(id){
   const next=tables.find(t=>t.id===id);if(!next)return;const changed=selectedTable.id!==id;selectedTable=next;details.dataset.table=id;

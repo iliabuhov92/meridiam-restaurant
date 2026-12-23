@@ -24,7 +24,7 @@ export function ambience(){
    await context.resume();
    if(id!==version)return;
    if(channel?.key===key){channel.gain.gain.setTargetAtTime(level,context.currentTime,.3);return}
-   if(!buffers.has(key))buffers.set(key,fetch(new URL(key+'.mp3',import.meta.url)).then(r=>{
+   if(!buffers.has(key))buffers.set(key,fetch(new URL(key+'.mp3?v=19',import.meta.url)).then(r=>{
     if(!r.ok)throw Error();return r.arrayBuffer()
    }).then(bytes=>context.decodeAudioData(bytes)).catch(error=>{buffers.delete(key);throw error}));
    const buffer=await buffers.get(key);if(id!==version)return;
