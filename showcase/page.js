@@ -62,17 +62,32 @@ window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
  const m=e.data||{};
  if(m.type==='meridiam:discuss'&&mode==='tour'){discussOnReturn=true;goBack();return}
- if(m.type==='meridiam:dialog'){document.body.classList.toggle('tour-dialog',!!m.open)}
+ if(m.type==='meridiam:dialog')syncTourDialogs();
  else if(m.type==='meridiam:ready'){
   ready=true;failed=false;document.body.classList.add('preview-ready');syncMotion();
   const view=new URLSearchParams(location.search).get('tour');if(view&&mode==='home')openTour(view,null,false);
  }else if(m.type==='meridiam:failed'){failed=true;ready=false;document.body.classList.remove('preview-ready')}
  else if(m.type==='meridiam:entered'){
-  clearTimeout(pendingTimer);mode='tour';document.body.classList.remove('entering');document.body.classList.add('touring');frame.inert=false;frame.removeAttribute('aria-hidden');back.hidden=false;lastTrigger?.removeAttribute('aria-busy');post('focus');history.replaceState(history.state,'',urlFor(m.view));document.title='Меридиам · Прогулка';
+  clearTimeout(pendingTimer);mode='tour';syncTourDialogs();document.body.classList.remove('entering');document.body.classList.add('touring');frame.inert=false;frame.removeAttribute('aria-hidden');back.hidden=false;lastTrigger?.removeAttribute('aria-busy');post('focus');history.replaceState(history.state,'',urlFor(m.view));document.title='Меридиам · Прогулка';
  }else if(m.type==='meridiam:view'&&mode==='tour')history.replaceState(history.state,'',urlFor(m.view));
  else if(m.type==='meridiam:home')goBack();
 });
-frame.addEventListener('load',()=>post('ping'));
+// Read the same-origin tour directly so controls hide before the next paint.
+function syncTourDialogs(){
+ const open=!!frame.contentDocument?.querySelector('dialog[open]');
+ document.body.classList.toggle('tour-dialog',open&&mode==='tour');
+}
+const dialogs=new MutationObserver(syncTourDialogs);
+frame.addEventListener('load',()=>{
+ dialogs.disconnect();
+ const root=frame.contentDocument?.body;
+ if(root){
+  dialogs.observe(root,{childList:true});
+  root.querySelectorAll('dialog').forEach(dialog=>dialogs.observe(dialog,{attributeFilter:['open']}));
+ }
+ syncTourDialogs();
+ post('ping');
+});
 document.querySelectorAll('[data-tour]').forEach(a=>a.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();openTour(a.dataset.tour,a)}));
 back.addEventListener('click',goBack);
 function cancelTourLoad(){++entry;mode='home';lastTrigger?.removeAttribute('aria-busy');$('#tour-loading').close()}
